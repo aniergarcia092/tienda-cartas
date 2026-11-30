@@ -48,8 +48,7 @@ input:focus,select:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px
 .precio{color:var(--oro);font-weight:800;font-size:1.15rem;margin-top:auto;padding-top:6px}
 .carta .cup{color:var(--azul);font-weight:600;margin-bottom:6px}
 .carta button{width:100%}
-.carta .btn-info{position:absolute;top:6px;right:6px;z-index:3;width:28px;height:28px;padding:0;border-radius:50%;font-size:.95rem;line-height:1;font-style:italic;font-family:Georgia,serif;background:#0d0b1acc;color:var(--oro);border:1px solid #e8b84b88;backdrop-filter:blur(4px)}
-.carta .btn-info:hover:not(:disabled){background:var(--oro);color:#221a05}
+.carta .btn-info{background:linear-gradient(135deg,#3fcf74,#1faf54);color:#fff;font-size:.9rem}
 #infoMeta{color:var(--azul);font-size:.88rem;font-weight:600;margin:0 0 8px}
 #infoTexto{white-space:pre-line;margin:0;line-height:1.55}
 #filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
@@ -250,16 +249,15 @@ function pintarCartas() {
       const img = crear("img"); img.src = c.imagen; img.alt = c.nombre; img.loading = "lazy";
       foto.append(img);
     }
-    const inf = crear("button", "i", "btn-info");
-    inf.type = "button"; inf.title = "Ver qué hace la carta"; inf.setAttribute("aria-label", "Ver qué hace " + c.nombre);
+    const inf = crear("button", "Efecto de carta", "btn-info");
+    inf.type = "button";
     inf.onclick = () => verInfo(c);
-    foto.append(inf);
     const enCarrito = carrito[c.id] || 0;
     const b = crear("button", c.stock < 1 ? "Agotada" : enCarrito >= c.stock ? "Ya en carrito" : "Comprar");
     b.disabled = enCarrito >= c.stock;
     b.onclick = () => cambiar(c.id, 1);
     div.append(foto, crear("h3", c.nombre), crear("small", c.detalle),
-      crear("small", "Disponibles: " + c.stock), crear("span", usd(c.precio), "precio"), crear("small", cup(c.precio), "cup"), b);
+      crear("small", "Disponibles: " + c.stock), crear("span", usd(c.precio), "precio"), crear("small", cup(c.precio), "cup"), inf, b);
     return div;
   }));
   if (!lista.length) $("cartas").textContent = "No se encontraron cartas.";

@@ -136,7 +136,7 @@ select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid v
   <p><strong>Total: <span id="total"></span></strong></p>
   <form id="form">
     <label>Nombre<input id="nombre" required maxlength="60" autocomplete="name"></label>
-    <label>Teléfono (10 dígitos)<input id="telefono" type="tel" required maxlength="20" autocomplete="tel"></label>
+    <label>Teléfono (mínimo 8 dígitos)<input id="telefono" type="tel" required maxlength="20" autocomplete="tel"></label>
     <button id="enviar">Enviar pedido por WhatsApp</button>
   </form>
   <p id="estado" role="status"></p>
@@ -302,7 +302,7 @@ $("form").onsubmit = async e => {
   const nombre = $("nombre").value.trim();
   const telefono = $("telefono").value.replace(/\D/g, "");
   if (!nombre) return $("estado").textContent = "Escribe tu nombre.";
-  if (telefono.length < 10 || telefono.length > 13) return $("estado").textContent = "Escribe un teléfono válido de 10 dígitos.";
+  if (telefono.length < 8 || telefono.length > 13) return $("estado").textContent = "Escribe un teléfono válido de mínimo 8 dígitos.";
   if (!CONFIG.whatsapp) return $("estado").textContent = "La tienda aún no configuró su número de WhatsApp.";
   const l = lineas();
   if (!l.length) return;

@@ -52,7 +52,7 @@ function doPost(e) {
     const id = String(p.id || '');
     const nombre = String(p.nombre || '').trim().slice(0, 60);
     const telefono = String(p.telefono || '').replace(/\D/g, '');
-    if (!/^P[A-Z0-9]{5,20}$/.test(id) || !nombre || telefono.length < 10 || telefono.length > 13 ||
+    if (!/^P[A-Z0-9]{5,20}$/.test(id) || !nombre || telefono.length < 8 || telefono.length > 13 ||
         !Array.isArray(p.items) || !p.items.length || p.items.length > 100) {
       return responder({ ok: false, error: 'Datos incompletos.' });
     }

@@ -154,20 +154,47 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 .derecha{display:grid;gap:14px;min-width:0}
 .col{padding:18px;border:1px solid var(--borde);border-radius:16px;background:var(--panel);scroll-margin-top:70px}
 #panel h3{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:1.25rem}
-#contCartas{margin-left:auto;background:#231a50;border:1px solid var(--borde);border-radius:999px;padding:1px 10px;font-size:.8rem}
+#contCartas{background:#231a50;border:1px solid var(--borde);border-radius:999px;padding:1px 10px;font-size:.8rem}
 #panel .buscador input{flex:1;min-width:0}
 #panel .buscador button{flex-shrink:0}
-#formCarta{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:12px}
-#formCarta>*{grid-column:1/-1;min-width:0}
-#formCarta>label:has(#cPrecio),#formCarta>label:has(#cStock){grid-column:auto}
+#formCarta{margin-top:12px;container-type:inline-size}
 #panel #formCarta h3{font-size:1rem;margin:0}
-#vista{max-width:170px;box-shadow:0 8px 24px #0009}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px}
+.lado{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:12px}
+.marco{width:min(220px,100%);aspect-ratio:59/86;display:grid;place-items:center;padding:8px;border:1px solid var(--borde);border-radius:12px;background:#120d2b;color:var(--suave);text-align:center;overflow:hidden}
+#panel #vista{width:100%;height:100%;min-height:0;max-width:none;margin:0;object-fit:contain;border-radius:6px;box-shadow:none}
+.lado button{width:min(220px,100%)}
+.campos{min-width:0}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.campo{display:block;position:relative}
+.campo::before,.campo::after{position:absolute;bottom:0;height:46px;display:grid;place-items:center;pointer-events:none;font-size:1rem}
+.i-tipo::before{content:"⭐";left:12px}.i-rareza::before{content:"💎";left:12px}.i-estado::before{content:"🟢";left:12px}
+.i-estado:has(option:nth-child(3):checked)::before{content:"🟡"}.i-estado:has(option:nth-child(4):checked)::before{content:"🟠"}.i-estado:has(option:nth-child(5):checked)::before{content:"⚪"}
+.i-precio::after{content:"$";right:14px;font-weight:800}.i-stock::after{content:"📦";right:12px}.i-foto::after{content:"🔗";right:12px}
+.campo select{height:46px;padding-left:40px}
+.campo input{height:46px;padding-right:42px}
+.campo input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.campo input::-webkit-inner-spin-button{-webkit-appearance:none}
+@container (min-width:440px){
+  .ficha{grid-template-columns:minmax(0,220px) minmax(0,1fr)}
+  .lado{justify-content:flex-start}
+}
 #formCarta>p{display:flex;gap:8px;margin:14px 0 0}
 #formCarta>p #guardarCarta{flex:1}
 #resultados{display:grid;gap:6px;margin-top:6px;max-height:320px;overflow:auto;color:var(--suave);font-size:.9rem}
 #resultados .resultado{margin:0;padding:9px 12px;font-size:.92rem}
 .col:has(#formCarta:not([hidden])) #resultados{display:none}
-#misCartas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;max-height:calc(100dvh - 190px);min-height:200px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4a3a90 transparent}
+#misCartas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;color:var(--suave)}
+.mia{color:var(--texto)}
+.cab-lista{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#panel .cab-lista h3{margin:0}
+.filtros-adm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.filtros-adm select{min-width:0}
+.paginas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;color:var(--suave)}
+#paginas{display:flex;gap:6px}
+#paginas button{min-width:40px;height:40px;padding:0 10px}
+#admin #paginas button:disabled{opacity:.4}
+#admin #paginas button.on{background:linear-gradient(135deg,#7c3aed,#5b21d6);opacity:1}
 .mia{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto auto;grid-template-areas:"foto datos rareza stock precio botones";align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--borde);border-radius:12px;background:#181236}
 .mia.sel{border-color:#a855f7;box-shadow:0 0 0 1px #a855f7,0 0 14px #a855f755}
 .mini{grid-area:foto;width:44px;height:62px;object-fit:cover;border-radius:5px;background:#2a2060}
@@ -192,13 +219,6 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 .estado-barra small{color:var(--suave)}
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #14122a inset;-webkit-text-fill-color:var(--texto);caret-color:var(--texto)}
 input:-moz-autofill{background-color:#14122a;color:var(--texto)}
-@media (min-width:1300px){
-  #formCarta:has(#vista:not([hidden])){grid-template-columns:190px 1fr 1fr}
-  #formCarta:has(#vista:not([hidden]))>*{grid-column:2/-1}
-  #formCarta:has(#vista:not([hidden]))>h3{grid-column:1/-1}
-  #formCarta:has(#vista:not([hidden]))>#vista{grid-column:1;grid-row:2/span 12;align-self:start;width:100%;max-width:none;margin:10px 0 0}
-  #formCarta:has(#vista:not([hidden]))>label:has(#cPrecio),#formCarta:has(#vista:not([hidden]))>label:has(#cStock){grid-column:auto}
-}
 @media (max-width:1250px){.mia{grid-template-columns:44px minmax(0,1fr) auto auto;grid-template-areas:"foto datos datos botones" "foto rareza stock precio";row-gap:6px}.etiqueta{justify-self:start}}
 @media (max-width:899px){
   #panel{grid-template-columns:minmax(0,1fr)}
@@ -209,7 +229,6 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
   .principal{padding:14px 10px}
   .estado-barra{position:static}
   .col{padding:12px}
-  #misCartas{max-height:none}
 }
 [hidden]{display:none!important}
 @media (max-width:480px){#cartas{grid-template-columns:repeat(2,1fr);gap:12px}header{padding:10px 12px}h1{font-size:1rem}}
@@ -306,10 +325,15 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
         <div id="resultados"></div>
         <form id="formCarta" hidden>
           <h3 id="tituloCarta"></h3>
-          <img id="vista" alt="Vista de la carta" hidden>
           <label id="campoEdicion">Edición (código y rareza)<select id="edicion"></select></label>
-          <label>Nombre<input id="cNombre" required maxlength="100"></label>
-          <label>Tipo de carta (para los filtros)<select id="cTipo">
+          <div class="ficha">
+            <div class="lado">
+              <div class="marco"><img id="vista" alt="Vista de la carta" hidden><span id="sinFoto">Sin foto</span></div>
+              <button type="button" class="sec" id="cambiarImagen">🖼️ Cambiar Imagen</button>
+            </div>
+            <div class="campos">
+              <label>Nombre de la Carta<input id="cNombre" required maxlength="100"></label>
+              <label>Tipo de Carta<span class="campo i-tipo"><select id="cTipo">
             <option value="">Sin tipo</option>
             <option value="monstruo">Monstruo (normal, efecto, péndulo...)</option>
             <option value="xyz">Monstruo XYZ</option>
@@ -319,20 +343,35 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
             <option value="ritual">Monstruo Ritual</option>
             <option value="magia">Magia</option>
             <option value="trampa">Trampa</option>
-          </select></label>
-          <label>Rareza (define el brillo)<select id="cRareza"></select></label>
-          <label>Detalle (código · rareza · estado)<input id="cDetalle" maxlength="150"></label>
-          <label id="campoEstado">Estado de la carta<select id="cEstado"><option>Nueva</option><option>Casi nueva</option><option>Buen estado</option><option>Usada</option></select></label>
-          <label>Precio en USD<input id="cPrecio" type="number" min="0.01" step="0.01" required></label>
-          <label>Cantidad disponible<input id="cStock" type="number" min="0" step="1" required></label>
-          <label>Foto (se llena sola; puedes poner la tuya)<input id="cImagen" maxlength="300"></label>
+          </select></span></label>
+              <label>Rareza (define el brillo)<span class="campo i-rareza"><select id="cRareza"></select></span></label>
+              <label>Detalle (código · rareza · estado)<input id="cDetalle" maxlength="150"></label>
+              <label>Estado de la Carta<span class="campo i-estado"><select id="cEstado"><option>Nueva</option><option>Casi nueva</option><option>Buen estado</option><option>Usada</option><option value="">Sin indicar</option></select></span></label>
+            </div>
+          </div>
+          <div class="par">
+            <label>Precio en USD<span class="campo i-precio"><input id="cPrecio" type="number" min="0.01" step="0.01" required></span></label>
+            <label>Cantidad Disponible<span class="campo i-stock"><input id="cStock" type="number" min="0" step="1" required></span></label>
+          </div>
+          <label>Foto de la Carta (URL)<span class="campo i-foto"><input id="cImagen" maxlength="300" placeholder="https://..."></span></label>
           <p><button id="guardarCarta">Guardar carta</button> <button type="button" class="sec" id="cancelar">Cancelar</button></p>
         </form>
         </section>
         <div class="derecha">
           <section class="col" id="secLista">
-            <h3>Mis Cartas <span id="contCartas">0</span></h3>
+            <div class="cab-lista">
+              <h3>Mis Cartas <span id="contCartas">0</span></h3>
+              <button type="button" id="nuevaCarta">+ Agregar Carta</button>
+            </div>
+            <div class="filtros-adm">
+              <select id="filtroRareza" aria-label="Filtrar por rareza"></select>
+              <select id="filtroTipoAdm" aria-label="Filtrar por tipo"></select>
+            </div>
             <div id="misCartas"></div>
+            <div class="paginas">
+              <nav id="paginas" aria-label="Páginas"></nav>
+              <small id="mostrando"></small>
+            </div>
           </section>
           <section class="col" id="secConfig">
             <h3>Valor del dólar</h3>
@@ -531,14 +570,6 @@ async function verInfo(c) {
     if (infoActual === c.id) $("infoTexto").textContent = "No se pudo cargar la información de esta carta. Inténtalo de nuevo.";
   }
 }
-const filtrarMis = () => {
-  const q = $("filtroMis").value.toLowerCase().trim();
-  const filas = $("misCartas").querySelectorAll(".fila");
-  filas.forEach(f => { f.style.display = f.textContent.toLowerCase().includes(q) ? "" : "none"; });
-  $("contCartas").textContent = filas.length;
-};
-new MutationObserver(filtrarMis).observe($("misCartas"), { childList: true });
-$("filtroMis").oninput = filtrarMis;
 $("verClave").onclick = () => {
   const ver = $("clave").type === "password";
   $("clave").type = ver ? "text" : "password";
@@ -556,6 +587,7 @@ const irA = boton => {
   $("lateral").classList.remove("abierto");
 };
 document.querySelectorAll("#lateral nav button").forEach(b => b.onclick = () => irA(b));
+$("nuevaCarta").onclick = () => document.querySelector('[data-ir="secCarta"]').click();
 $("verMenu").onclick = e => { e.stopPropagation(); $("lateral").classList.toggle("abierto"); };
 $("panel").addEventListener("click", e => { if (!$("lateral").contains(e.target)) $("lateral").classList.remove("abierto"); });
 $("marcaTienda").textContent = CONFIG.nombreTienda;

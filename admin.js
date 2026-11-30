@@ -71,9 +71,21 @@ $("formBuscar").onsubmit = async e => {
 function mostrarFoto() {
   const url = $("cImagen").value.trim();
   $("vista").hidden = !url;
+  $("sinFoto").hidden = !!url;
+  $("sinFoto").textContent = "Sin foto";
   if (url) $("vista").src = url;
 }
-$("cImagen").onchange = mostrarFoto;
+$("vista").onerror = () => {
+  $("vista").hidden = true;
+  $("sinFoto").hidden = false;
+  $("sinFoto").textContent = "No se pudo cargar la foto";
+};
+$("cImagen").oninput = mostrarFoto;
+$("cambiarImagen").onclick = () => {
+  $("cImagen").focus();
+  $("cImagen").select();
+  aviso("Pega el enlace de la foto nueva (https://...) y pulsa Guardar carta.");
+};
 
 // Convierte el tipo de la base ("XYZ Monster", "Spell Card"...) al valor de los filtros.
 // El orden importa: "Monster" va al final porque casi todos lo contienen.
@@ -125,7 +137,18 @@ $("edicion").onchange = () => {
   llenarRarezas(e && e.rareza);
   detalleSugerido();
 };
-$("cEstado").onchange = detalleSugerido;
+const ESTADOS = ["Nueva", "Casi nueva", "Buen estado", "Usada"];
+const partesDe = detalle => String(detalle).split(" · ").map(p => p.trim()).filter(Boolean);
+$("cEstado").onchange = () => {
+  if (!$("campoEdicion").hidden) return detalleSugerido();
+  // Carta existente: cambia solo la parte del estado.
+  const partes = partesDe($("cDetalle").value);
+  const i = partes.findIndex(p => ESTADOS.includes(p));
+  const nuevo = $("cEstado").value;
+  if (i >= 0) { if (nuevo) partes[i] = nuevo; else partes.splice(i, 1); }
+  else if (nuevo) partes.push(nuevo);
+  $("cDetalle").value = partes.join(" · ");
+};
 $("cRareza").onchange = () => {
   if (!$("campoEdicion").hidden) return detalleSugerido();
   const partes = $("cDetalle").value.split(" · ").map(p => p.trim()).filter(Boolean);
@@ -140,7 +163,7 @@ $("cRareza").onchange = () => {
 function abrirFormulario(titulo, nueva) {
   $("formCarta").hidden = false;
   $("tituloCarta").textContent = titulo;
-  $("campoEdicion").hidden = $("campoEstado").hidden = !nueva;
+  $("campoEdicion").hidden = !nueva;
   aviso("");
   $("tituloIzq").textContent = nueva ? "Agregar Carta" : "Editar Carta";
   marcarFila();
@@ -151,7 +174,7 @@ function cerrarFormulario() {
   seleccion++;
   $("formCarta").hidden = true;
   $("formCarta").reset();
-  $("vista").hidden = true;
+  mostrarFoto();
   $("guardarCarta").disabled = false;
   $("tituloIzq").textContent = "Agregar Carta";
   marcarFila();
@@ -193,6 +216,7 @@ function editar(c) {
   llenarRarezas(rarezaActual);
   $("cNombre").value = c.nombre; $("cDetalle").value = c.detalle;
   $("cTipo").value = c.tipo || "";
+  $("cEstado").value = partesDe(c.detalle).find(p => ESTADOS.includes(p)) || "";
   $("cPrecio").value = c.precio; $("cStock").value = c.stock; $("cImagen").value = c.imagen;
   abrirFormulario("Editar: " + c.nombre, false);
   mostrarFoto();
@@ -221,7 +245,7 @@ function filaCarta(c) {
   if (c.imagen) { foto.src = c.imagen; foto.alt = ""; foto.loading = "lazy"; }
 
   const partes = String(c.detalle).split(" · ").map(p => p.trim()).filter(Boolean);
-  const rareza = rarezaDe(c.detalle) || partes.find(p => /rare|rara|common|com[uú]n|short print/i.test(p)) || "";
+  const rareza = rarezaVisible(c.detalle);
   const datos = crear("div", undefined, "datos");
   datos.append(crear("b", c.nombre), crear("small", partes.join(" • ")));
 
@@ -255,14 +279,69 @@ function filaCarta(c) {
   return fila;
 }
 
-function pintarPropias(lista) {
-  propias = lista;
-  $("misCartas").replaceChildren(...propias.map(filaCarta));
-  if (!propias.length) $("misCartas").textContent = "Todavía no tienes cartas.";
-  $("totalCartas").textContent = propias.length;
-  $("actualizado").textContent = "Última actualización: " + new Date().toLocaleString("es", { dateStyle: "short", timeStyle: "short" });
+// ===== Buscar, filtrar y paginar "Mis Cartas" =====
+const POR_PAGINA = 6;
+let pagina = 1;
+
+function rarezaVisible(detalle) {
+  const partes = String(detalle).split(" · ").map(p => p.trim());
+  return rarezaDe(detalle) || partes.find(p => /rare|rara|common|com[uú]n|short print/i.test(p)) || "";
+}
+
+function llenarSelect(select, opciones) {
+  const actual = select.value;
+  select.replaceChildren(...opciones.map(([v, t]) => { const o = crear("option", t); o.value = v; return o; }));
+  select.value = opciones.some(([v]) => v === actual) ? actual : "";   // conserva la elección si aún existe
+}
+
+function filtradas() {
+  const q = $("filtroMis").value.toLowerCase().trim();
+  const rareza = $("filtroRareza").value, tipo = $("filtroTipoAdm").value;
+  return propias.filter(c =>
+    (c.nombre + " " + c.detalle).toLowerCase().includes(q) &&
+    (!rareza || rarezaVisible(c.detalle) === rareza) &&
+    (!tipo || (tipo === "sin" ? !c.tipo : tipo === "monstruo" ? MONSTRUOS.includes(c.tipo) : c.tipo === tipo)));
+}
+
+function pintarLista() {
+  const lista = filtradas();
+  const total = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+  pagina = Math.min(Math.max(1, pagina), total);
+  const desde = (pagina - 1) * POR_PAGINA;
+  const visibles = lista.slice(desde, desde + POR_PAGINA);
+
+  $("misCartas").replaceChildren(...visibles.map(filaCarta));
+  if (!lista.length) $("misCartas").textContent = propias.length ? "Ninguna carta coincide con la búsqueda." : "Todavía no tienes cartas.";
+  $("mostrando").textContent = lista.length ? `Mostrando ${desde + 1} - ${desde + visibles.length} de ${lista.length}` : "";
+
+  const boton = (texto, destino, nombre) => {
+    const b = crear("button", texto, destino === pagina ? "on" : "sec");
+    b.type = "button";
+    b.title = b.ariaLabel = nombre;
+    b.disabled = destino < 1 || destino > total;
+    b.onclick = () => { pagina = destino; pintarLista(); };
+    return b;
+  };
+  // Hasta 3 números alrededor de la página actual.
+  const primero = Math.max(1, Math.min(pagina - 1, total - 2));
+  const numeros = [primero, primero + 1, primero + 2].filter(n => n <= total);
+  $("paginas").replaceChildren(boton("‹", pagina - 1, "Página anterior"),
+    ...numeros.map(n => boton(String(n), n, "Página " + n)),
+    boton("›", pagina + 1, "Página siguiente"));
+  $("paginas").hidden = total < 2;
   marcarFila();
 }
+
+function pintarPropias(lista) {
+  propias = lista;
+  const rarezas = [...new Set(propias.map(c => rarezaVisible(c.detalle)).filter(Boolean))].sort();
+  llenarSelect($("filtroRareza"), [["", "Todas las rarezas"], ...rarezas.map(r => [r, r])]);
+  llenarSelect($("filtroTipoAdm"), [["", "Todos los tipos"], ...TIPOS.slice(1), ["sin", "Sin tipo"]]);
+  $("totalCartas").textContent = $("contCartas").textContent = propias.length;
+  $("actualizado").textContent = "Última actualización: " + new Date().toLocaleString("es", { dateStyle: "short", timeStyle: "short" });
+  pintarLista();
+}
+$("filtroMis").oninput = $("filtroRareza").onchange = $("filtroTipoAdm").onchange = () => { pagina = 1; pintarLista(); };
 
 $("formCarta").onsubmit = async e => {
   e.preventDefault();

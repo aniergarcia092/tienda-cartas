@@ -75,6 +75,27 @@ function mostrarFoto() {
 }
 $("cImagen").onchange = mostrarFoto;
 
+// Convierte el tipo de la base ("XYZ Monster", "Spell Card"...) al valor de los filtros.
+// El orden importa: "Monster" va al final porque casi todos lo contienen.
+function tipoDe(tipoBase) {
+  const reglas = [[/spell/i, "magia"], [/trap/i, "trampa"], [/xyz/i, "xyz"], [/link/i, "link"],
+    [/synchro/i, "sincronia"], [/fusion/i, "fusion"], [/ritual/i, "ritual"], [/monster/i, "monstruo"]];
+  const regla = reglas.find(([patron]) => patron.test(tipoBase || ""));
+  return regla ? regla[1] : "";
+}
+
+// Para cartas guardadas sin tipo: lo busca por nombre en la base de datos.
+async function sugerirTipo(nombre) {
+  const turno = seleccion;
+  try {
+    const r = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php?name=" + encodeURIComponent(nombre), { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return;
+    const tipo = tipoDe((await r.json()).data[0].type);
+    // No pisa lo que ya hayas elegido, ni toca el formulario de otra carta.
+    if (turno === seleccion && !$("cTipo").value) $("cTipo").value = tipo;
+  } catch {}                       // sin conexión o nombre cambiado: se elige a mano
+}
+
 const RAREZAS = ["Common", "Short Print", "Rare", "Super Rare", "Ultra Rare", "Secret Rare", "Ultimate Rare",
   "Ghost Rare", "Gold Rare", "Premium Gold Rare", "Platinum Rare", "Starlight Rare", "Collector's Rare",
   "Prismatic Secret Rare", "Quarter Century Secret Rare", "Gold Secret Rare", "Platinum Secret Rare",
@@ -121,6 +142,8 @@ function abrirFormulario(titulo, nueva) {
   $("tituloCarta").textContent = titulo;
   $("campoEdicion").hidden = $("campoEstado").hidden = !nueva;
   aviso("");
+  $("tituloIzq").textContent = nueva ? "Agregar Carta" : "Editar Carta";
+  marcarFila();
   $("formCarta").scrollIntoView({ block: "nearest" });
 }
 
@@ -130,6 +153,8 @@ function cerrarFormulario() {
   $("formCarta").reset();
   $("vista").hidden = true;
   $("guardarCarta").disabled = false;
+  $("tituloIzq").textContent = "Agregar Carta";
+  marcarFila();
 }
 $("cancelar").onclick = cerrarFormulario;
 
@@ -144,6 +169,7 @@ async function elegir(c) {
     return o;
   }));
   $("cNombre").value = c.nombre;
+  $("cTipo").value = tipoDe(c.tipo);
   llenarRarezas(c.ediciones[0] && c.ediciones[0].rareza);
   detalleSugerido();
   abrirFormulario(c.nombre, true);
@@ -166,31 +192,76 @@ function editar(c) {
   rarezaActual = rarezaDe(c.detalle);
   llenarRarezas(rarezaActual);
   $("cNombre").value = c.nombre; $("cDetalle").value = c.detalle;
+  $("cTipo").value = c.tipo || "";
   $("cPrecio").value = c.precio; $("cStock").value = c.stock; $("cImagen").value = c.imagen;
   abrirFormulario("Editar: " + c.nombre, false);
   mostrarFoto();
+  if (!c.tipo) sugerirTipo(c.nombre);
+}
+
+// Iconos propios (texto fijo, sin datos del usuario).
+const ICONOS = {
+  lapiz: '<path d="M3 17.5V21h3.5L17 10.5 13.500 7 3 17.500zM20.700 6.800a1 1 0 0 0 0-1.400l-2.100-2.100a1 1 0 0 0-1.400 0L15.500 5 19 8.500z"/>',
+  basura: '<path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/>',
+  caja: '<path d="M12 2l9 4.500-9 4.500-9-4.500zM3 8.500l8 4v9.500l-8-4zM21 8.500l-8 4v9.500l8-4z"/>'
+};
+const icono = n => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${ICONOS[n]}</svg>`;
+
+// Resalta en la lista la carta que se está editando.
+function marcarFila() {
+  const activa = $("formCarta").hidden ? "" : idCarta;
+  $("misCartas").querySelectorAll(".mia").forEach(f => f.classList.toggle("sel", f.dataset.id === activa));
+}
+
+function filaCarta(c) {
+  const fila = crear("div", undefined, "fila mia");
+  fila.dataset.id = c.id;
+
+  const foto = crear(c.imagen ? "img" : "div", undefined, "mini");
+  if (c.imagen) { foto.src = c.imagen; foto.alt = ""; foto.loading = "lazy"; }
+
+  const partes = String(c.detalle).split(" · ").map(p => p.trim()).filter(Boolean);
+  const rareza = rarezaDe(c.detalle) || partes.find(p => /rare|rara|common|com[uú]n|short print/i.test(p)) || "";
+  const datos = crear("div", undefined, "datos");
+  datos.append(crear("b", c.nombre), crear("small", partes.join(" • ")));
+
+  const nivel = nivelBrillo(rareza);
+  const etiqueta = crear("span", rareza, "etiqueta" + (nivel ? " r-" + nivel : ""));
+  etiqueta.hidden = !rareza;
+
+  const stock = crear("span", undefined, "stock" + (c.stock < 1 ? " cero" : ""));
+  stock.innerHTML = icono("caja");
+  stock.append(String(c.stock));
+  stock.title = "Disponibles";
+
+  const precio = crear("div", usd(c.precio), "precio-adm");
+  precio.append(crear("small", cup(c.precio)));
+
+  const botones = crear("div", undefined, "acciones");
+  const ed = crear("button", undefined, "sec"), del = crear("button", undefined, "sec borrar");
+  ed.type = del.type = "button";
+  ed.innerHTML = icono("lapiz"); del.innerHTML = icono("basura");
+  ed.title = ed.ariaLabel = "Editar " + c.nombre;
+  del.title = del.ariaLabel = "Quitar " + c.nombre;
+  ed.onclick = () => editar(c);
+  del.onclick = async () => {
+    if (!confirm(`¿Quitar "${c.nombre}" de la tienda?`)) return;
+    try { pintarPropias((await api("quitar", { id: c.id })).cartas); cerrarFormulario(); await iniciar(); }
+    catch (err) { aviso(err.message); }
+  };
+  botones.append(ed, del);
+
+  fila.append(foto, datos, etiqueta, stock, precio, botones);
+  return fila;
 }
 
 function pintarPropias(lista) {
   propias = lista;
-  $("misCartas").replaceChildren(...propias.map(c => {
-    const fila = crear("div", undefined, "fila");
-    const info = crear("div");
-    info.append(crear("div", c.nombre), crear("small", `${c.detalle} — ${dinero(c.precio)} — hay ${c.stock}`));
-    const botones = crear("div", undefined, "cant");
-    const ed = crear("button", "Editar", "sec"), del = crear("button", "Quitar", "sec");
-    ed.type = del.type = "button";
-    ed.onclick = () => editar(c);
-    del.onclick = async () => {
-      if (!confirm(`¿Quitar "${c.nombre}" de la tienda?`)) return;
-      try { pintarPropias((await api("quitar", { id: c.id })).cartas); cerrarFormulario(); await iniciar(); }
-      catch (err) { aviso(err.message); }
-    };
-    botones.append(ed, del);
-    fila.append(info, botones);
-    return fila;
-  }));
+  $("misCartas").replaceChildren(...propias.map(filaCarta));
   if (!propias.length) $("misCartas").textContent = "Todavía no tienes cartas.";
+  $("totalCartas").textContent = propias.length;
+  $("actualizado").textContent = "Última actualización: " + new Date().toLocaleString("es", { dateStyle: "short", timeStyle: "short" });
+  marcarFila();
 }
 
 $("formCarta").onsubmit = async e => {
@@ -199,7 +270,7 @@ $("formCarta").onsubmit = async e => {
   aviso("Guardando...");
   try {
     const res = await api("guardar", { carta: {
-      id: idCarta, nombre: $("cNombre").value, detalle: $("cDetalle").value,
+      id: idCarta, nombre: $("cNombre").value, detalle: $("cDetalle").value, tipo: $("cTipo").value,
       precio: Number($("cPrecio").value), stock: Number($("cStock").value), imagen: $("cImagen").value
     } });
     pintarPropias(res.cartas);

@@ -111,14 +111,14 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 .resultado{display:block;width:100%;text-align:left;margin-top:6px;background:#2a2646;color:var(--texto)}
 #vista{display:block;max-width:150px;margin:10px auto 0;border-radius:6px}
 /* ===== PANEL ADMIN ===== */
-#admin{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse 70% 40% at 50% -10%,#272069 0,transparent 70%),var(--fondo);scrollbar-width:thin;scrollbar-color:#4a4570 transparent}
+#admin{--fondo:#0c0920;--panel:#15102f;--panel2:#1c1542;--borde:#33276a;--oro:#a66bff;--azul:#7c4dff;--suave:#aaa2d0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--fondo);color:var(--texto);animation:none;scrollbar-width:thin;scrollbar-color:#4a3a90 transparent}
 #admin::backdrop{background:#000}
-#cerrarAdmin{position:fixed;top:14px;right:16px;z-index:12;width:auto;height:38px;padding:0 16px;border-radius:999px;font-size:.9rem;font-weight:700;color:var(--texto)}
-.adm-cuerpo{max-width:1560px;margin:0 auto;padding:22px 20px 60px}
-.cab{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:14px 130px 14px 20px;background:#14122af2;backdrop-filter:blur(10px);border-bottom:1px solid var(--borde);box-shadow:0 1px 0 #e8b84b44,0 6px 24px #0007}
-.cab .icono{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:1.4rem;background:linear-gradient(135deg,#2e2958,#1f1b3a);border:1px solid #e8b84b66;box-shadow:0 0 14px #e8b84b22}
-.cab h2{margin:0;font-size:1.3rem;line-height:1.2}
-.cab p{margin:2px 0 0;color:var(--suave);font-size:.85rem}
+:where(#admin) button{background:linear-gradient(135deg,#7c3aed,#5b21d6);color:#fff}
+#admin .sec,#admin .resultado{background:#231a50;color:var(--texto);border:1px solid var(--borde)}
+#admin input,#admin select{background:#120d2b}
+#cerrarAdmin{position:fixed;top:14px;right:16px;z-index:12;width:auto;height:40px;padding:0 16px;border-radius:12px;font-size:.9rem;color:var(--texto)}
+.adm-cuerpo{max-width:460px;margin:0 auto;padding:70px 20px 20px}
+#panel:not([hidden])~*,.adm-cuerpo:has(+#panel:not([hidden])){display:none}
 #admin label{font-size:.85rem;font-weight:600;color:var(--suave);margin-top:12px}
 #admin label input,#admin label select{margin-top:5px;color:var(--texto);font-weight:400;font-size:1rem}
 #login{max-width:380px;margin:48px auto 0;padding:24px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(165deg,var(--panel2),var(--panel));box-shadow:0 12px 40px #0008}
@@ -131,53 +131,87 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 #login button[type=submit],#login>p>button{width:100%;padding:12px;font-size:1rem}
 #errorLogin{max-width:380px;margin:12px auto 0;min-height:1.2em;color:var(--suave);font-size:.9rem;text-align:center}
 #errorLogin:empty{display:none}
-#panel{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
-@media (min-width:900px){#panel{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px}}
-.col{padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(165deg,#221e3c99,#1a173099)}
-#panel h3{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:1rem;letter-spacing:.2px}
-#panel h3::before{content:"";width:4px;height:1.1em;border-radius:3px;background:linear-gradient(var(--oro),var(--azul))}
-.col>h3:first-child{margin-top:0!important}
-#contCartas{margin-left:auto;background:#2a2646;border:1px solid var(--borde);border-radius:999px;padding:1px 10px;font-size:.8rem;color:var(--oro)}
-#filtroMis{margin-bottom:10px}
-#panel .buscador input{flex:1}
+#panel{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100dvh}
+#lateral{position:sticky;top:0;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:20px 12px;background:#150f33;border-right:1px solid var(--borde)}
+.marca{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;line-height:1.25;margin-bottom:8px}
+.logo{width:42px;height:56px;border:3px solid #8b5cf6;border-radius:8px;transform:rotate(-8deg);box-shadow:12px 4px 0 -3px #150f33,12px 4px 0 0 #6d3fe0}
+#lateral nav{display:grid;gap:4px}
+#lateral nav button{text-align:left;background:none;font-weight:600;padding:12px}
+#lateral nav button.on{background:linear-gradient(135deg,#5b21d6,#43209c)}
+.caja{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--borde);border-radius:12px;background:#1b1442}
+.activa{margin-top:auto}
+.caja small{display:block;color:var(--suave)}
+.caja b{font-size:.9rem}
+#totalCartas{font-size:1.5rem}
+.punto{width:12px;height:12px;border-radius:50%;background:#3ddc6a;flex-shrink:0}
+.principal{display:flex;flex-direction:column;gap:14px;padding:14px 16px;min-width:0}
+.barra{display:flex;gap:8px;padding:14px 125px 10px 0;margin:-14px 0 -10px;position:sticky;top:0;z-index:9;background:var(--fondo)}
+#login h2{margin:0;font-size:1.2rem}
+#panel #tituloCarta{display:none}
+.barra input{min-width:0}
+#verMenu{display:none;flex-shrink:0}
+.columnas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:start;flex:1}
+.derecha{display:grid;gap:14px;min-width:0}
+.col{padding:18px;border:1px solid var(--borde);border-radius:16px;background:var(--panel);scroll-margin-top:70px}
+#panel h3{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:1.25rem}
+#contCartas{margin-left:auto;background:#231a50;border:1px solid var(--borde);border-radius:999px;padding:1px 10px;font-size:.8rem}
+#panel .buscador input{flex:1;min-width:0}
 #panel .buscador button{flex-shrink:0}
-#formCarta{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:12px;padding:14px;border:1px solid var(--borde);border-radius:14px;background:#14122a99}
-#formCarta>*{grid-column:1/-1}
+#formCarta{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:12px}
+#formCarta>*{grid-column:1/-1;min-width:0}
 #formCarta>label:has(#cPrecio),#formCarta>label:has(#cStock){grid-column:auto}
-#formCarta h3{margin-top:0!important}
+#panel #formCarta h3{font-size:1rem;margin:0}
 #vista{max-width:170px;box-shadow:0 8px 24px #0009}
-#formCarta p button{margin-right:6px}
-#misCartas{border:1px solid var(--borde);border-radius:14px;background:#14122a66;padding:2px 12px;max-height:none;overflow:auto;scrollbar-width:thin;scrollbar-color:#4a4570 transparent}
-@media (min-width:900px){#misCartas{max-height:calc(100dvh - 380px);min-height:240px}}
-#misCartas .fila:last-child{border-bottom:0}
-#misCartas .fila>div:first-child>div{font-weight:700}
-#misCartas .fila small{color:var(--suave);display:block;line-height:1.35}
-#misCartas .cant button{padding:6px 12px;font-size:.88rem}
-#formTasa{padding:14px;border:1px solid var(--borde);border-radius:14px;background:#14122a66}
-#formTasa p{margin:12px 0 0}
-#estadoAdmin{margin:10px 0 0;color:var(--oro);font-size:.9rem}
-#estadoAdmin:empty{display:none}
-#resultados{margin-top:4px;color:var(--suave);font-size:.9rem}
-.resultado{border:1px solid var(--borde);font-weight:600}
-.resultado:hover:not(:disabled){border-color:var(--oro);box-shadow:none}
-input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #14122a inset;-webkit-text-fill-color:var(--texto);caret-color:var(--texto)}
-input:-moz-autofill{background-color:#14122a;color:var(--texto)}
-/* --- Mejoras panel admin --- */
-#resultados{display:grid;gap:6px;max-height:320px;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#4a4570 transparent}
-#resultados .resultado{margin:0;padding:9px 12px;font-size:.92rem}
-.col:has(#formCarta:not([hidden])) #resultados{display:none}
-@media (min-width:900px){#panel>.col:last-child{position:sticky;top:96px}}
 #formCarta>p{display:flex;gap:8px;margin:14px 0 0}
 #formCarta>p #guardarCarta{flex:1}
-@media (min-width:700px){
-  #formCarta:has(#vista:not([hidden])){grid-template-columns:200px 1fr 1fr}
+#resultados{display:grid;gap:6px;margin-top:6px;max-height:320px;overflow:auto;color:var(--suave);font-size:.9rem}
+#resultados .resultado{margin:0;padding:9px 12px;font-size:.92rem}
+.col:has(#formCarta:not([hidden])) #resultados{display:none}
+#misCartas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;max-height:calc(100dvh - 190px);min-height:200px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4a3a90 transparent}
+.mia{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto auto;grid-template-areas:"foto datos rareza stock precio botones";align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--borde);border-radius:12px;background:#181236}
+.mia.sel{border-color:#a855f7;box-shadow:0 0 0 1px #a855f7,0 0 14px #a855f755}
+.mini{grid-area:foto;width:44px;height:62px;object-fit:cover;border-radius:5px;background:#2a2060}
+.datos{grid-area:datos;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.datos b{display:block;font-size:.95rem}
+.datos small,.precio-adm small{display:block;color:var(--suave);font-size:.78rem}
+.etiqueta{grid-area:rareza;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700;background:#34304f;border:1px solid #ffffff1f}
+.r-rara{background:#153e8a}.r-super{background:#0e5c78}.r-ultra,.r-oro{background:#6e5206;color:#ffe9a8}.r-secreta{background:#46218a}.r-legendaria{background:linear-gradient(135deg,#7a2a6a,#2a4a8a)}.r-platino{background:#4a6070}
+.stock{grid-area:stock;display:flex;align-items:center;gap:4px;font-weight:700}
+.stock svg{fill:#3ddc6a}
+.stock.cero{color:#ff7b7b}.stock.cero svg{fill:#ff7b7b}
+.precio-adm{grid-area:precio;text-align:right;font-weight:800;white-space:nowrap}
+.acciones{grid-area:botones;display:flex;gap:6px}
+.acciones button{display:grid;place-items:center;width:38px;height:38px;padding:0}
+#admin .acciones .borrar{color:#ff4d5e;background:#321638}
+.acciones svg{fill:currentColor}
+#formTasa p{margin:12px 0 0}
+.estado-barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--borde);border-radius:12px;background:#1b1442;position:sticky;bottom:8px;z-index:8;font-size:.9rem}
+#estadoAdmin{margin:0}
+#estadoAdmin::before{content:"✅ "}
+#estadoAdmin:empty::before{content:"✅ Listo para administrar tu tienda de cartas"}
+.estado-barra small{color:var(--suave)}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #14122a inset;-webkit-text-fill-color:var(--texto);caret-color:var(--texto)}
+input:-moz-autofill{background-color:#14122a;color:var(--texto)}
+@media (min-width:1300px){
+  #formCarta:has(#vista:not([hidden])){grid-template-columns:190px 1fr 1fr}
   #formCarta:has(#vista:not([hidden]))>*{grid-column:2/-1}
   #formCarta:has(#vista:not([hidden]))>h3{grid-column:1/-1}
-  #formCarta:has(#vista:not([hidden]))>#vista{grid-column:1;grid-row:2/span 12;align-self:start;width:100%;max-width:none;margin:12px 0 0;position:sticky;top:96px}
+  #formCarta:has(#vista:not([hidden]))>#vista{grid-column:1;grid-row:2/span 12;align-self:start;width:100%;max-width:none;margin:10px 0 0}
   #formCarta:has(#vista:not([hidden]))>label:has(#cPrecio),#formCarta:has(#vista:not([hidden]))>label:has(#cStock){grid-column:auto}
 }
+@media (max-width:1250px){.mia{grid-template-columns:44px minmax(0,1fr) auto auto;grid-template-areas:"foto datos datos botones" "foto rareza stock precio";row-gap:6px}.etiqueta{justify-self:start}}
+@media (max-width:899px){
+  #panel{grid-template-columns:minmax(0,1fr)}
+  .columnas{grid-template-columns:minmax(0,1fr)}
+  #lateral{display:none;position:fixed;left:0;z-index:20;width:230px;box-shadow:0 0 0 100vmax #0009}
+  #lateral.abierto{display:flex}
+  #verMenu{display:block}
+  .principal{padding:14px 10px}
+  .estado-barra{position:static}
+  .col{padding:12px}
+  #misCartas{max-height:none}
+}
 [hidden]{display:none!important}
-@media (max-width:600px){.cab{padding:12px 110px 12px 14px}.adm-cuerpo{padding:16px 12px 50px}.col{padding:14px}#cerrarAdmin{right:10px;padding:0 12px}}
 @media (max-width:480px){#cartas{grid-template-columns:repeat(2,1fr);gap:12px}header{padding:10px 12px}h1{font-size:1rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.carta{opacity:1}}
 </style>
@@ -232,12 +266,9 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
 
 <dialog id="admin">
   <button class="cerrar" id="cerrarAdmin" aria-label="Cerrar">✕ Cerrar</button>
-  <div class="cab">
-    <span class="icono">🔐</span>
-    <div><h2>Administrador</h2><p>Gestiona tus cartas, precios y el dólar</p></div>
-  </div>
   <div class="adm-cuerpo">
     <form id="login">
+      <h2>🔐 Administrador</h2>
       <label>Contraseña
         <div class="campo-clave">
           <input id="clave" type="password" required autocomplete="current-password" placeholder="Escribe tu contraseña">
@@ -246,9 +277,28 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
       </label>
       <p><button>Entrar</button></p>
     </form>
-    <div id="panel" hidden>
-      <section class="col">
-        <h3>Agregar carta</h3>
+    <p id="errorLogin" role="status"></p>
+  </div>
+  <div id="panel" hidden>
+    <aside id="lateral">
+      <div class="marca"><span class="logo" aria-hidden="true"></span><strong id="marcaTienda"></strong></div>
+      <nav>
+        <button type="button" class="on" data-ir="arriba">🏠 Panel Principal</button>
+        <button type="button" data-ir="secLista">🗂️ Mis Cartas</button>
+        <button type="button" data-ir="secCarta">➕ Agregar Carta</button>
+        <button type="button" data-ir="secConfig">⚙️ Configuración</button>
+      </nav>
+      <div class="caja activa"><span class="punto"></span><div><b>Tienda Activa</b><small>En línea</small></div></div>
+      <div class="caja"><div><small>Total de Cartas</small><b id="totalCartas">0</b></div></div>
+    </aside>
+    <div class="principal">
+      <div class="barra">
+        <button type="button" id="verMenu" aria-label="Menú">☰</button>
+        <input id="filtroMis" type="search" placeholder="Buscar en mis cartas..." aria-label="Buscar en mis cartas">
+      </div>
+      <div class="columnas">
+        <section class="col" id="secCarta">
+          <h3 id="tituloIzq">Agregar Carta</h3>
         <form id="formBuscar" class="buscador">
           <input id="consulta" required placeholder="Nombre en inglés o código (MP25-EN439)" aria-label="Nombre o código">
           <button>Buscar</button>
@@ -278,20 +328,23 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
           <label>Foto (se llena sola; puedes poner la tuya)<input id="cImagen" maxlength="300"></label>
           <p><button id="guardarCarta">Guardar carta</button> <button type="button" class="sec" id="cancelar">Cancelar</button></p>
         </form>
-        <p id="estadoAdmin" role="status"></p>
-      </section>
-      <section class="col">
-        <h3>Mis cartas <span id="contCartas">0</span></h3>
-        <input id="filtroMis" type="search" placeholder="Filtrar mis cartas..." aria-label="Filtrar mis cartas">
-        <div id="misCartas"></div>
-        <h3>Valor del dólar</h3>
+        </section>
+        <div class="derecha">
+          <section class="col" id="secLista">
+            <h3>Mis Cartas <span id="contCartas">0</span></h3>
+            <div id="misCartas"></div>
+          </section>
+          <section class="col" id="secConfig">
+            <h3>Valor del dólar</h3>
         <form id="formTasa">
           <label>1 USD = ¿cuántos CUP?<input id="cTasa" type="number" min="1" step="0.01" required></label>
           <p><button id="guardarTasa">Guardar valor</button></p>
         </form>
-      </section>
+          </section>
+        </div>
+      </div>
+      <footer class="estado-barra"><p id="estadoAdmin" role="status"></p><small id="actualizado"></small></footer>
     </div>
-    <p id="errorLogin" role="status"></p>
   </div>
 </dialog>
 
@@ -492,6 +545,20 @@ $("verClave").onclick = () => {
   $("verClave").textContent = ver ? "🙈" : "👁";
   $("verClave").title = $("verClave").ariaLabel = ver ? "Ocultar contraseña" : "Mostrar contraseña";
 };
+// Menú lateral del panel
+const irA = boton => {
+  const destino = boton.dataset.ir;
+  if (destino === "secCarta") cerrarFormulario();
+  if (destino === "arriba") $("admin").scrollTo({ top: 0, behavior: "smooth" });
+  else $(destino).scrollIntoView({ behavior: "smooth", block: "start" });
+  if (destino === "secCarta") $("consulta").focus({ preventScroll: true });
+  document.querySelectorAll("#lateral nav button").forEach(x => x.classList.toggle("on", x === boton));
+  $("lateral").classList.remove("abierto");
+};
+document.querySelectorAll("#lateral nav button").forEach(b => b.onclick = () => irA(b));
+$("verMenu").onclick = e => { e.stopPropagation(); $("lateral").classList.toggle("abierto"); };
+$("panel").addEventListener("click", e => { if (!$("lateral").contains(e.target)) $("lateral").classList.remove("abierto"); });
+$("marcaTienda").textContent = CONFIG.nombreTienda;
 $("cerrarInfo").onclick = () => $("info").close();
 $("info").onclick = e => { if (e.target === $("info")) $("info").close(); };
 

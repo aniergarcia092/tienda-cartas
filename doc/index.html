@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda de cartas</title>
+<style>
+:root{--fondo:#0d0b1a;--panel:#1c1930;--borde:#37324f;--texto:#f2effa;--suave:#a9a3c0;--oro:#e8b84b;--azul:#4cc9ff;--wa:#1faf54}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1d1850 0,var(--fondo) 60%) fixed;color:var(--texto);font:16px/1.45 system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+/* estrellas animadas */
+.estrellas,.estrellas::before{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(2px 2px at 20% 30%,#fff9,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#9fe3ffcc,transparent),radial-gradient(2px 2px at 40% 80%,#fff8,transparent),radial-gradient(1.5px 1.5px at 85% 65%,#ffe9a8cc,transparent),radial-gradient(1px 1px at 10% 70%,#fff9,transparent),radial-gradient(1.5px 1.5px at 55% 50%,#fff7,transparent);
+  background-size:300px 300px;animation:titilar 4s ease-in-out infinite alternate}
+.estrellas::before{content:"";background-size:430px 430px;animation-duration:6s;animation-direction:alternate-reverse}
+@keyframes titilar{from{opacity:.25}to{opacity:1}}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#1c1930ee;backdrop-filter:blur(8px);border-bottom:2px solid var(--oro);box-shadow:0 4px 24px #0008}
+header>div{display:flex;gap:8px;flex-shrink:0}
+h1{font-size:1.15rem;margin:0;background:linear-gradient(90deg,var(--oro),#fff,var(--azul),var(--oro));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s linear infinite}
+@keyframes brillo{to{background-position:300% 0}}
+button,.btn{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:linear-gradient(135deg,#f6d36e,var(--oro));color:#221a05;transition:transform .15s,box-shadow .15s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px #e8b84b55}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{background:var(--borde);color:var(--suave);cursor:not-allowed}
+#verCarrito.rebota{animation:rebote .5s}
+@keyframes rebote{30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(.94)}}
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:16px}
+.hero{text-align:center;padding:26px 12px 10px;animation:entra .8s both}
+.hero h2{margin:0;font-size:clamp(1.6rem,6vw,2.6rem);letter-spacing:.5px;text-shadow:0 0 24px #4cc9ff66}
+.hero p{margin:6px 0 0;color:var(--suave)}
+.hero .linea{height:3px;width:120px;margin:14px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--oro),var(--azul),transparent);animation:pulso 2.5s ease-in-out infinite}
+@keyframes pulso{50%{width:220px;opacity:.6}}
+input{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:#0d0b1acc;color:var(--texto);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px #4cc9ff33}
+#cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:18px}
+.carta{display:flex;flex-direction:column;gap:6px;padding:10px;background:linear-gradient(160deg,#25213f,var(--panel));border:1px solid var(--borde);border-radius:14px;opacity:0;animation:entra .55s forwards;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative;overflow:hidden}
+.carta::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);transform:translateX(-120%);transition:transform .7s;pointer-events:none}
+.carta:hover{transform:translateY(-6px) scale(1.03);border-color:var(--oro);box-shadow:0 12px 30px #0009,0 0 22px #e8b84b44}
+.carta:hover::after{transform:translateX(120%)}
+@keyframes entra{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.foto{aspect-ratio:59/86;border-radius:8px;background:var(--borde);display:grid;place-items:center;color:var(--suave);overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.carta:hover .foto img{transform:scale(1.06)}
+.carta h3{font-size:.95rem;margin:0}
+.carta small{color:var(--suave)}
+.precio{color:var(--oro);font-weight:800;font-size:1.1rem;margin-top:auto;text-shadow:0 0 12px #e8b84b55}
+#filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#orden{width:auto;max-width:100%}
+#tipos{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 12px;font-size:.9rem;background:var(--borde);color:var(--texto)}
+.chip.on{background:linear-gradient(135deg,#f6d36e,var(--oro));color:#221a05}
+.carta .cup{color:var(--azul);font-weight:700;margin-bottom:4px}
+/* ===== BRILLOS POR RAREZA ===== */
+.foto{position:relative}
+.foto::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background-size:250% 100%;animation:brillo 5s linear infinite}
+@keyframes brillo{from{background-position:200% 0}to{background-position:-100% 0}}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes gira{to{--ang:360deg}}
+@keyframes destello{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18) saturate(1.2)}}
+
+/* Rare: destello plateado */
+.nv-rara{border-color:#b4c0e0;box-shadow:0 0 14px #b4c0e077}
+.nv-rara .foto::after{opacity:1;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 38%,#ffffff88 50%,transparent 62%);animation-duration:3.5s}
+/* Super Rare: barrido azul-plata */
+.nv-super{border-color:#6fb7ff;box-shadow:0 0 18px #4cc9ff88}
+.nv-super .foto::after{opacity:1;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 30%,#6fb7ff88 42%,#ffffffcc 50%,#6fb7ff88 58%,transparent 70%);animation-duration:3s}
+/* Ultra Rare: dorado con azul */
+.nv-ultra{border-color:var(--oro);box-shadow:0 0 20px #e8b84baa}
+.nv-ultra .foto::after{opacity:1;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 28%,#ffd76aaa 40%,#7fdcffcc 50%,#ffd76aaa 60%,transparent 72%);animation-duration:2.8s}
+/* Gold Rare */
+.nv-oro{border-color:#ffcf4d;box-shadow:0 0 22px #ffcf4dbb}
+.nv-oro .foto::after{opacity:1;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 22%,#ffb300aa 38%,#fff2b0 50%,#ffb300aa 62%,transparent 78%);animation-duration:2.6s}
+/* Platinum Rare */
+.nv-platino{border-color:#d9f3ff;box-shadow:0 0 22px #bfeaffbb}
+.nv-platino .foto::after{opacity:1;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 22%,#9fe3ffaa 38%,#ffffff 50%,#9fe3ffaa 62%,transparent 78%);animation-duration:2.6s}
+/* Secret Rare: franjas arcoíris */
+.nv-secreta{border-color:#c58cff;box-shadow:0 0 18px #c58cff88}
+.nv-secreta .foto::after{opacity:.6;mix-blend-mode:screen;background-size:300% 100%;background-image:repeating-linear-gradient(115deg,#ff6ec7 0,#ffd86e 8%,#6effb2 16%,#6ec9ff 24%,#b36eff 32%,#ff6ec7 40%);animation-duration:5s}
+/* Starlight / Ghost / Ultimate / Prismatic / Quarter Century: holográfica total */
+.nv-legendaria{border-color:#fff;box-shadow:0 0 22px #ffffff88,0 0 30px #c58cff66}
+.nv-legendaria .foto::after{opacity:.75;mix-blend-mode:screen;background-size:300% 100%;background-image:radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 65%,#fff 0 1.5px,transparent 2px),repeating-linear-gradient(115deg,#ff6ec7 0,#ffd86e 7%,#6effb2 14%,#6ec9ff 21%,#b36eff 28%,#ff6ec7 35%);animation-duration:3s}
+.nv-legendaria .foto img{animation:destello 2.5s ease-in-out infinite}
+
+/* Cartas de más de $1 USD: marco dorado giratorio y precio resplandeciente */
+.carta.premium::before{content:"";position:absolute;inset:0;border-radius:14px;padding:2px;pointer-events:none;z-index:2;background:conic-gradient(from var(--ang),#e8b84b,#fff6c8,#e8b84b,#7a5410,#e8b84b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:gira 4s linear infinite}
+.carta.premium .precio{text-shadow:0 0 10px #e8b84bcc,0 0 22px #e8b84b88}
+@media (prefers-reduced-motion:reduce){.foto::after,.carta.premium::before,.nv-legendaria .foto img{animation:none}}
+dialog{width:min(460px,calc(100% - 24px));max-height:90vh;padding:16px;border:1px solid var(--borde);border-radius:14px;background:var(--panel);color:var(--texto);animation:entra .3s both}
+dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.cant{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.cant button{padding:4px 11px}
+label{display:block;margin:10px 0 0}
+#enviar,#abrirWa{display:block;width:100%;margin-top:14px;text-align:center;background:var(--wa);color:#fff;text-decoration:none}
+.cerrar{float:right;background:none;color:var(--suave);padding:0 4px}
+#estado{margin:10px 0 0;color:var(--oro)}
+#aviso{background:#5a3b0c;padding:10px;border-radius:8px;margin-bottom:12px}
+.sec{background:var(--borde);color:var(--texto)}
+select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--borde);background:var(--fondo);color:var(--texto)}
+.buscador{display:flex;gap:8px}
+.resultado{display:block;width:100%;text-align:left;margin-top:6px;background:var(--borde);color:var(--texto)}
+#vista{display:block;max-width:150px;margin:10px auto 0;border-radius:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.carta{opacity:1}}
+</style>
+</head>
+<body>
+<div class="estrellas"></div>
+<header>
+  <h1 id="titulo"></h1>
+  <div><button id="verAdmin" class="sec">Admin</button> <button id="verCarrito">🛒 Carrito (<span id="contador">0</span>)</button></div>
+</header>
+<main>
+  <div class="hero">
+    <h2>✨ Cartas Duelistas ✨</h2>
+    <p>Encuentra tus cartas favoritas al mejor precio</p>
+    <div class="linea"></div>
+  </div>
+  <div id="aviso" hidden></div>
+  <input id="buscar" type="search" placeholder="Buscar carta..." aria-label="Buscar carta">
+  <div id="filtros">
+    <select id="orden" aria-label="Ordenar por precio">
+      <option value="">Ordenar: normal</option>
+      <option value="desc">Precio: de más caro a más barato</option>
+      <option value="asc">Precio: de más barato a más caro</option>
+    </select>
+    <div id="tipos"></div>
+  </div>
+  <div id="cartas">Cargando cartas...</div>
+</main>
+
+<dialog id="carrito">
+  <button class="cerrar" id="cerrar" aria-label="Cerrar">✕</button>
+  <h2>Tu carrito</h2>
+  <div id="items"></div>
+  <p><strong>Total: <span id="total"></span></strong></p>
+  <form id="form">
+    <label>Nombre<input id="nombre" required maxlength="60" autocomplete="name"></label>
+    <label>Teléfono (10 dígitos)<input id="telefono" type="tel" required maxlength="20" autocomplete="tel"></label>
+    <button id="enviar">Enviar pedido por WhatsApp</button>
+  </form>
+  <p id="estado" role="status"></p>
+  <a id="abrirWa" class="btn" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
+</dialog>
+
+<dialog id="admin">
+  <button class="cerrar" id="cerrarAdmin" aria-label="Cerrar">✕</button>
+  <h2>Administrador</h2>
+  <form id="login">
+    <label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label>
+    <p><button>Entrar</button></p>
+  </form>
+  <div id="panel" hidden>
+    <h3>Agregar carta</h3>
+    <form id="formBuscar" class="buscador">
+      <input id="consulta" required placeholder="Nombre en inglés o código (MP25-EN439)" aria-label="Nombre o código">
+      <button>Buscar</button>
+    </form>
+    <div id="resultados"></div>
+    <form id="formCarta" hidden>
+      <h3 id="tituloCarta"></h3>
+      <img id="vista" alt="Vista de la carta" hidden>
+      <label id="campoEdicion">Edición (código y rareza)<select id="edicion"></select></label>
+      <label>Nombre<input id="cNombre" required maxlength="100"></label>
+      <label>Tipo de carta (para los filtros)<select id="cTipo">
+        <option value="">Sin tipo</option>
+        <option value="monstruo">Monstruo (normal, efecto, péndulo...)</option>
+        <option value="xyz">Monstruo XYZ</option>
+        <option value="link">Monstruo Link</option>
+        <option value="sincronia">Monstruo Sincronía</option>
+        <option value="fusion">Monstruo Fusión</option>
+        <option value="ritual">Monstruo Ritual</option>
+        <option value="magia">Magia</option>
+        <option value="trampa">Trampa</option>
+      </select></label>
+      <label>Rareza (define el brillo)<select id="cRareza"></select></label>
+      <label>Detalle (código · rareza · estado)<input id="cDetalle" maxlength="150"></label>
+      <label id="campoEstado">Estado de la carta<select id="cEstado"><option>Nueva</option><option>Casi nueva</option><option>Buen estado</option><option>Usada</option></select></label>
+      <label>Precio en USD<input id="cPrecio" type="number" min="0.01" step="0.01" required></label>
+      <label>Cantidad disponible<input id="cStock" type="number" min="0" step="1" required></label>
+      <label>Foto (se llena sola; puedes poner la tuya)<input id="cImagen" maxlength="300"></label>
+      <p><button id="guardarCarta">Guardar carta</button> <button type="button" class="sec" id="cancelar">Cancelar</button></p>
+    </form>
+    <p id="estadoAdmin" role="status"></p>
+    <h3>Mis cartas</h3>
+    <div id="misCartas"></div>
+    <h3>Valor del dólar</h3>
+    <form id="formTasa">
+      <label>1 USD = ¿cuántos CUP?<input id="cTasa" type="number" min="1" step="0.01" required></label>
+      <p><button id="guardarTasa">Guardar valor</button></p>
+    </form>
+  </div>
+  <p id="errorLogin" role="status"></p>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let tasa = 983; // CUP por 1 USD; se actualiza sola con el valor guardado en el panel Admin
+const usd = n => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USD";
+const cup = n => Math.round(n * tasa).toLocaleString("es-CU") + " CUP";
+const dinero = n => usd(n) + " · " + cup(n);
+let cartas = [], carrito = {}, idPedido = null;
+try { carrito = JSON.parse(localStorage.getItem("carrito")) || {}; } catch {}
+
+function crear(tag, texto, clase) {
+  const e = document.createElement(tag);
+  if (texto !== undefined) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+
+// Filtros por tipo de carta (el tipo se elige en el panel Admin al guardar cada carta).
+const TIPOS = [["", "Todas"], ["monstruo", "Monstruos"], ["magia", "Magias"], ["trampa", "Trampas"],
+  ["xyz", "XYZ"], ["link", "Link"], ["sincronia", "Sincronía"], ["fusion", "Fusión"], ["ritual", "Ritual"]];
+const MONSTRUOS = ["monstruo", "xyz", "link", "sincronia", "fusion", "ritual"];
+let filtroTipo = "";
+const coincideTipo = c => !filtroTipo || (filtroTipo === "monstruo" ? MONSTRUOS.includes(c.tipo) : c.tipo === filtroTipo);
+
+// Nivel de brillo según la rareza escrita en el detalle (inglés o español).
+function nivelBrillo(detalle) {
+  const t = String(detalle).toLowerCase();
+  if (/starlight|quarter century|ghost|ultimate|prismatic|collector/.test(t)) return "legendaria";
+  if (/secret/.test(t)) return "secreta";
+  if (/ultra|pharaoh|fara[oó]n/.test(t)) return "ultra";
+  if (/gold|\boro\b/.test(t)) return "oro";
+  if (/platinum|platino/.test(t)) return "platino";
+  if (/super|holograph|mosaic|shatterfoil|starfoil|parallel/.test(t)) return "super";
+  if (/\brare\b|\brara\b/.test(t)) return "rara";
+  return ""; // Common, Short Print, etc.: sin brillo
+}
+
+function pintarCartas() {
+  const q = $("buscar").value.toLowerCase();
+  const lista = cartas.filter(c => (c.nombre + " " + c.detalle).toLowerCase().includes(q) && coincideTipo(c));
+  const orden = $("orden").value;
+  if (orden) lista.sort((a, b) => orden === "asc" ? a.precio - b.precio : b.precio - a.precio);
+  $("cartas").replaceChildren(...lista.map((c, i) => {
+    const div = crear("article", undefined, "carta");
+    div.style.animationDelay = Math.min(i, 20) * 45 + "ms";
+    const nv = nivelBrillo(c.detalle);
+    if (nv) div.classList.add("nv-" + nv);
+    if (c.precio > 1) div.classList.add("premium");
+    const foto = crear("div", c.imagen ? undefined : "Sin foto", "foto");
+    if (c.imagen) {
+      const img = crear("img"); img.src = c.imagen; img.alt = c.nombre; img.loading = "lazy";
+      foto.append(img);
+    }
+    const enCarrito = carrito[c.id] || 0;
+    const b = crear("button", c.stock < 1 ? "Agotada" : enCarrito >= c.stock ? "Ya en carrito" : "Comprar");
+    b.disabled = enCarrito >= c.stock;
+    b.onclick = () => cambiar(c.id, 1);
+    div.append(foto, crear("h3", c.nombre), crear("small", c.detalle),
+      crear("small", "Disponibles: " + c.stock), crear("span", usd(c.precio), "precio"), crear("small", cup(c.precio), "cup"), b);
+    return div;
+  }));
+  if (!lista.length) $("cartas").textContent = "No se encontraron cartas.";
+}
+
+const lineas = () => cartas.filter(c => carrito[c.id]).map(c => ({ ...c, cantidad: carrito[c.id] }));
+
+function guardarCarrito() {
+  try { localStorage.setItem("carrito", JSON.stringify(carrito)); } catch {}
+}
+
+function pintarCarrito() {
+  const l = lineas();
+  $("contador").textContent = l.reduce((s, x) => s + x.cantidad, 0);
+  $("total").textContent = dinero(l.reduce((s, x) => s + x.cantidad * x.precio, 0));
+  $("enviar").disabled = !l.length;
+  $("items").replaceChildren(...l.map(x => {
+    const fila = crear("div", undefined, "fila");
+    const info = crear("div");
+    info.append(crear("div", x.nombre), crear("small", dinero(x.precio) + " c/u"));
+    const cant = crear("div", undefined, "cant");
+    const menos = crear("button", "−"), mas = crear("button", "+");
+    menos.type = mas.type = "button";
+    menos.setAttribute("aria-label", "Quitar una");
+    mas.setAttribute("aria-label", "Agregar una");
+    menos.onclick = () => cambiar(x.id, -1);
+    mas.onclick = () => cambiar(x.id, 1);
+    mas.disabled = x.cantidad >= x.stock;
+    cant.append(menos, crear("span", x.cantidad), mas);
+    fila.append(info, cant);
+    return fila;
+  }));
+  if (!l.length) $("items").textContent = "El carrito está vacío.";
+}
+
+function cambiar(id, delta) {
+  const c = cartas.find(c => c.id === id);
+  const n = Math.min(c.stock, (carrito[id] || 0) + delta);
+  if (n > 0) carrito[id] = n; else delete carrito[id];
+  idPedido = null;               // el carrito cambió: es un pedido nuevo
+  $("estado").textContent = ""; $("abrirWa").hidden = true;
+  guardarCarrito(); pintarCartas(); pintarCarrito();
+  if (delta > 0) { const v = $("verCarrito"); v.classList.remove("rebota"); void v.offsetWidth; v.classList.add("rebota"); }
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const nombre = $("nombre").value.trim();
+  const telefono = $("telefono").value.replace(/\D/g, "");
+  if (!nombre) return $("estado").textContent = "Escribe tu nombre.";
+  if (telefono.length < 10 || telefono.length > 13) return $("estado").textContent = "Escribe un teléfono válido de 10 dígitos.";
+  if (!CONFIG.whatsapp) return $("estado").textContent = "La tienda aún no configuró su número de WhatsApp.";
+  const l = lineas();
+  if (!l.length) return;
+
+  $("enviar").disabled = true;
+  $("estado").textContent = "Guardando tu pedido...";
+  idPedido = idPedido || "P" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  let total = l.reduce((s, x) => s + x.cantidad * x.precio, 0);
+
+  if (CONFIG.urlScript) {
+    try {
+      // Sin cabeceras extra: así Google Apps Script acepta la petición.
+      const r = await fetch(CONFIG.urlScript, {
+        method: "POST",
+        body: JSON.stringify({ id: idPedido, nombre, telefono, items: l.map(x => ({ id: x.id, cantidad: x.cantidad })) }),
+        signal: AbortSignal.timeout(20000)
+      });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error);
+      total = res.total;
+    } catch (err) {
+      $("estado").textContent = "No se pudo guardar el pedido. " + (err.message || "") + " Inténtalo de nuevo.";
+      $("enviar").disabled = false;
+      return;
+    }
+  }
+
+  const mensaje = [
+    "¡Hola! Quiero comprar estas cartas:", "",
+    ...l.map(x => `• ${x.cantidad} x ${x.nombre} [${x.id}] — ${dinero(x.precio * x.cantidad)}`), "",
+    "Total: " + dinero(total),
+    "Pedido: " + idPedido,
+    "Nombre: " + nombre,
+    "Teléfono: " + telefono
+  ].join("\n");
+  const url = `https://wa.me/${CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje)}`;
+
+  carrito = {}; idPedido = null;
+  guardarCarrito(); pintarCartas(); pintarCarrito();
+  $("estado").textContent = (CONFIG.urlScript ? "Pedido guardado. " : "Modo de prueba: el pedido NO se guardó. ") +
+    "Envía el mensaje en WhatsApp para confirmarlo.";
+  $("abrirWa").href = url; $("abrirWa").hidden = false;
+  location.href = url;
+};
+
+$("verCarrito").onclick = () => { pintarCarrito(); $("carrito").showModal(); };
+$("cerrar").onclick = () => $("carrito").close();
+$("buscar").oninput = pintarCartas;
+$("orden").onchange = pintarCartas;
+$("tipos").replaceChildren(...TIPOS.map(([valor, texto]) => {
+  const b = crear("button", texto, "chip" + (valor === filtroTipo ? " on" : ""));
+  b.type = "button";
+  b.onclick = () => {
+    filtroTipo = valor;
+    document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+    pintarCartas();
+  };
+  return b;
+}));
+
+async function iniciar() {
+  document.title = $("titulo").textContent = CONFIG.nombreTienda;
+  try {
+    if (CONFIG.urlScript) {
+      const res = await (await fetch(CONFIG.urlScript)).json();
+      if (!res.ok) throw new Error(res.error);
+      cartas = res.cartas;
+      if (Number(res.tasa) > 0) tasa = Number(res.tasa);
+    } else {
+      cartas = CARTAS_EJEMPLO;
+      $("aviso").textContent = "Modo de prueba: cartas de ejemplo y los pedidos no se guardan. Configura config.js.";
+      $("aviso").hidden = false;
+    }
+  } catch {
+    $("cartas").textContent = "No se pudieron cargar las cartas. Recarga la página.";
+    return;
+  }
+  // Ajusta un carrito guardado a lo que hay disponible hoy.
+  for (const id in carrito) {
+    const c = cartas.find(c => c.id === id);
+    if (!c || c.stock < 1) delete carrito[id];
+    else carrito[id] = Math.min(carrito[id], c.stock);
+  }
+  pintarCartas(); pintarCarrito();
+}
+iniciar();
+</script>
+<script src="admin.js"></script>
+</body>
+</html>

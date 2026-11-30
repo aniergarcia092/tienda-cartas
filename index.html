@@ -89,7 +89,8 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
 .cant button{padding:4px 11px}
 label{display:block;margin:10px 0 0}
 #enviar,#abrirWa{display:block;width:100%;margin-top:14px;text-align:center;background:var(--wa);color:#fff;text-decoration:none}
-.cerrar{float:right;background:none;color:var(--suave);padding:0 4px}
+.cerrar{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border-radius:50%;background:#2a2646;color:var(--suave);border:1px solid var(--borde);line-height:1}
+.cerrar:hover:not(:disabled){background:#3a3560;color:#fff;box-shadow:none;transform:none}
 #estado{margin:10px 0 0;color:var(--oro)}
 #aviso{background:#4a3410;border:1px solid #6b4b12;padding:10px 12px;border-radius:10px;margin:8px 0 12px;font-size:.92rem}
 .sec{background:#2a2646;color:var(--texto);border:1px solid var(--borde)}
@@ -97,7 +98,60 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 .buscador{display:flex;gap:8px}
 .resultado{display:block;width:100%;text-align:left;margin-top:6px;background:#2a2646;color:var(--texto)}
 #vista{display:block;max-width:150px;margin:10px auto 0;border-radius:6px}
+/* ===== PANEL ADMIN ===== */
+#admin{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse 70% 40% at 50% -10%,#272069 0,transparent 70%),var(--fondo);scrollbar-width:thin;scrollbar-color:#4a4570 transparent}
+#admin::backdrop{background:#000}
+#cerrarAdmin{position:fixed;top:14px;right:16px;z-index:12;width:auto;height:38px;padding:0 16px;border-radius:999px;font-size:.9rem;font-weight:700;color:var(--texto)}
+.adm-cuerpo{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.cab{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:14px 130px 14px 20px;background:#14122af2;backdrop-filter:blur(10px);border-bottom:1px solid var(--borde);box-shadow:0 1px 0 #e8b84b44,0 6px 24px #0007}
+.cab .icono{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:1.4rem;background:linear-gradient(135deg,#2e2958,#1f1b3a);border:1px solid #e8b84b66;box-shadow:0 0 14px #e8b84b22}
+.cab h2{margin:0;font-size:1.3rem;line-height:1.2}
+.cab p{margin:2px 0 0;color:var(--suave);font-size:.85rem}
+#admin label{font-size:.85rem;font-weight:600;color:var(--suave);margin-top:12px}
+#admin label input,#admin label select{margin-top:5px;color:var(--texto);font-weight:400;font-size:1rem}
+#login{max-width:380px;margin:48px auto 0;padding:24px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(165deg,var(--panel2),var(--panel));box-shadow:0 12px 40px #0008}
+.campo-clave{position:relative}
+.campo-clave input{padding-right:48px}
+.ojo{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;background:none;color:var(--suave);font-size:1.1rem;box-shadow:none}
+.ojo:hover:not(:disabled){transform:translateY(-50%);box-shadow:none;background:#2a2646;filter:none}
+.ojo:active:not(:disabled){transform:translateY(-50%) scale(.95)}
+#login>p{margin:16px 0 0}
+#login button[type=submit],#login>p>button{width:100%;padding:12px;font-size:1rem}
+#errorLogin{max-width:380px;margin:12px auto 0;min-height:1.2em;color:var(--suave);font-size:.9rem;text-align:center}
+#errorLogin:empty{display:none}
+#panel{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media (min-width:900px){#panel{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px}}
+.col{padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(165deg,#221e3c99,#1a173099)}
+#panel h3{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:1rem;letter-spacing:.2px}
+#panel h3::before{content:"";width:4px;height:1.1em;border-radius:3px;background:linear-gradient(var(--oro),var(--azul))}
+.col>h3:first-child{margin-top:0!important}
+#contCartas{margin-left:auto;background:#2a2646;border:1px solid var(--borde);border-radius:999px;padding:1px 10px;font-size:.8rem;color:var(--oro)}
+#filtroMis{margin-bottom:10px}
+#panel .buscador input{flex:1}
+#panel .buscador button{flex-shrink:0}
+#formCarta{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:12px;padding:14px;border:1px solid var(--borde);border-radius:14px;background:#14122a99}
+#formCarta>*{grid-column:1/-1}
+#formCarta>label:has(#cPrecio),#formCarta>label:has(#cStock){grid-column:auto}
+#formCarta h3{margin-top:0!important}
+#vista{max-width:170px;box-shadow:0 8px 24px #0009}
+#formCarta p button{margin-right:6px}
+#misCartas{border:1px solid var(--borde);border-radius:14px;background:#14122a66;padding:2px 12px;max-height:none;overflow:auto;scrollbar-width:thin;scrollbar-color:#4a4570 transparent}
+@media (min-width:900px){#misCartas{max-height:calc(100dvh - 380px);min-height:240px}}
+#misCartas .fila:last-child{border-bottom:0}
+#misCartas .fila>div:first-child>div{font-weight:700}
+#misCartas .fila small{color:var(--suave);display:block;line-height:1.35}
+#misCartas .cant button{padding:6px 12px;font-size:.88rem}
+#formTasa{padding:14px;border:1px solid var(--borde);border-radius:14px;background:#14122a66}
+#formTasa p{margin:12px 0 0}
+#estadoAdmin{margin:10px 0 0;color:var(--oro);font-size:.9rem}
+#estadoAdmin:empty{display:none}
+#resultados{margin-top:4px;color:var(--suave);font-size:.9rem}
+.resultado{border:1px solid var(--borde);font-weight:600}
+.resultado:hover:not(:disabled){border-color:var(--oro);box-shadow:none}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #14122a inset;-webkit-text-fill-color:var(--texto);caret-color:var(--texto)}
+input:-moz-autofill{background-color:#14122a;color:var(--texto)}
 [hidden]{display:none!important}
+@media (max-width:600px){.cab{padding:12px 110px 12px 14px}.adm-cuerpo{padding:16px 12px 50px}.col{padding:14px}#cerrarAdmin{right:10px;padding:0 12px}}
 @media (max-width:480px){#cartas{grid-template-columns:repeat(2,1fr);gap:12px}header{padding:10px 12px}h1{font-size:1rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.carta{opacity:1}}
 </style>
@@ -151,53 +205,68 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 </dialog>
 
 <dialog id="admin">
-  <button class="cerrar" id="cerrarAdmin" aria-label="Cerrar">✕</button>
-  <h2>Administrador</h2>
-  <form id="login">
-    <label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label>
-    <p><button>Entrar</button></p>
-  </form>
-  <div id="panel" hidden>
-    <h3>Agregar carta</h3>
-    <form id="formBuscar" class="buscador">
-      <input id="consulta" required placeholder="Nombre en inglés o código (MP25-EN439)" aria-label="Nombre o código">
-      <button>Buscar</button>
-    </form>
-    <div id="resultados"></div>
-    <form id="formCarta" hidden>
-      <h3 id="tituloCarta"></h3>
-      <img id="vista" alt="Vista de la carta" hidden>
-      <label id="campoEdicion">Edición (código y rareza)<select id="edicion"></select></label>
-      <label>Nombre<input id="cNombre" required maxlength="100"></label>
-      <label>Tipo de carta (para los filtros)<select id="cTipo">
-        <option value="">Sin tipo</option>
-        <option value="monstruo">Monstruo (normal, efecto, péndulo...)</option>
-        <option value="xyz">Monstruo XYZ</option>
-        <option value="link">Monstruo Link</option>
-        <option value="sincronia">Monstruo Sincronía</option>
-        <option value="fusion">Monstruo Fusión</option>
-        <option value="ritual">Monstruo Ritual</option>
-        <option value="magia">Magia</option>
-        <option value="trampa">Trampa</option>
-      </select></label>
-      <label>Rareza (define el brillo)<select id="cRareza"></select></label>
-      <label>Detalle (código · rareza · estado)<input id="cDetalle" maxlength="150"></label>
-      <label id="campoEstado">Estado de la carta<select id="cEstado"><option>Nueva</option><option>Casi nueva</option><option>Buen estado</option><option>Usada</option></select></label>
-      <label>Precio en USD<input id="cPrecio" type="number" min="0.01" step="0.01" required></label>
-      <label>Cantidad disponible<input id="cStock" type="number" min="0" step="1" required></label>
-      <label>Foto (se llena sola; puedes poner la tuya)<input id="cImagen" maxlength="300"></label>
-      <p><button id="guardarCarta">Guardar carta</button> <button type="button" class="sec" id="cancelar">Cancelar</button></p>
-    </form>
-    <p id="estadoAdmin" role="status"></p>
-    <h3>Mis cartas</h3>
-    <div id="misCartas"></div>
-    <h3>Valor del dólar</h3>
-    <form id="formTasa">
-      <label>1 USD = ¿cuántos CUP?<input id="cTasa" type="number" min="1" step="0.01" required></label>
-      <p><button id="guardarTasa">Guardar valor</button></p>
-    </form>
+  <button class="cerrar" id="cerrarAdmin" aria-label="Cerrar">✕ Cerrar</button>
+  <div class="cab">
+    <span class="icono">🔐</span>
+    <div><h2>Administrador</h2><p>Gestiona tus cartas, precios y el dólar</p></div>
   </div>
-  <p id="errorLogin" role="status"></p>
+  <div class="adm-cuerpo">
+    <form id="login">
+      <label>Contraseña
+        <div class="campo-clave">
+          <input id="clave" type="password" required autocomplete="current-password" placeholder="Escribe tu contraseña">
+          <button type="button" class="ojo" id="verClave" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
+        </div>
+      </label>
+      <p><button>Entrar</button></p>
+    </form>
+    <div id="panel" hidden>
+      <section class="col">
+        <h3>Agregar carta</h3>
+        <form id="formBuscar" class="buscador">
+          <input id="consulta" required placeholder="Nombre en inglés o código (MP25-EN439)" aria-label="Nombre o código">
+          <button>Buscar</button>
+        </form>
+        <div id="resultados"></div>
+        <form id="formCarta" hidden>
+          <h3 id="tituloCarta"></h3>
+          <img id="vista" alt="Vista de la carta" hidden>
+          <label id="campoEdicion">Edición (código y rareza)<select id="edicion"></select></label>
+          <label>Nombre<input id="cNombre" required maxlength="100"></label>
+          <label>Tipo de carta (para los filtros)<select id="cTipo">
+            <option value="">Sin tipo</option>
+            <option value="monstruo">Monstruo (normal, efecto, péndulo...)</option>
+            <option value="xyz">Monstruo XYZ</option>
+            <option value="link">Monstruo Link</option>
+            <option value="sincronia">Monstruo Sincronía</option>
+            <option value="fusion">Monstruo Fusión</option>
+            <option value="ritual">Monstruo Ritual</option>
+            <option value="magia">Magia</option>
+            <option value="trampa">Trampa</option>
+          </select></label>
+          <label>Rareza (define el brillo)<select id="cRareza"></select></label>
+          <label>Detalle (código · rareza · estado)<input id="cDetalle" maxlength="150"></label>
+          <label id="campoEstado">Estado de la carta<select id="cEstado"><option>Nueva</option><option>Casi nueva</option><option>Buen estado</option><option>Usada</option></select></label>
+          <label>Precio en USD<input id="cPrecio" type="number" min="0.01" step="0.01" required></label>
+          <label>Cantidad disponible<input id="cStock" type="number" min="0" step="1" required></label>
+          <label>Foto (se llena sola; puedes poner la tuya)<input id="cImagen" maxlength="300"></label>
+          <p><button id="guardarCarta">Guardar carta</button> <button type="button" class="sec" id="cancelar">Cancelar</button></p>
+        </form>
+        <p id="estadoAdmin" role="status"></p>
+      </section>
+      <section class="col">
+        <h3>Mis cartas <span id="contCartas">0</span></h3>
+        <input id="filtroMis" type="search" placeholder="Filtrar mis cartas..." aria-label="Filtrar mis cartas">
+        <div id="misCartas"></div>
+        <h3>Valor del dólar</h3>
+        <form id="formTasa">
+          <label>1 USD = ¿cuántos CUP?<input id="cTasa" type="number" min="1" step="0.01" required></label>
+          <p><button id="guardarTasa">Guardar valor</button></p>
+        </form>
+      </section>
+    </div>
+    <p id="errorLogin" role="status"></p>
+  </div>
 </dialog>
 
 <script src="config.js"></script>
@@ -364,6 +433,20 @@ async function verInfo(c) {
     if (infoActual === c.id) $("infoTexto").textContent = "No se pudo cargar la información de esta carta. Inténtalo de nuevo.";
   }
 }
+const filtrarMis = () => {
+  const q = $("filtroMis").value.toLowerCase().trim();
+  const filas = $("misCartas").querySelectorAll(".fila");
+  filas.forEach(f => { f.style.display = f.textContent.toLowerCase().includes(q) ? "" : "none"; });
+  $("contCartas").textContent = filas.length;
+};
+new MutationObserver(filtrarMis).observe($("misCartas"), { childList: true });
+$("filtroMis").oninput = filtrarMis;
+$("verClave").onclick = () => {
+  const ver = $("clave").type === "password";
+  $("clave").type = ver ? "text" : "password";
+  $("verClave").textContent = ver ? "🙈" : "👁";
+  $("verClave").title = $("verClave").ariaLabel = ver ? "Ocultar contraseña" : "Mostrar contraseña";
+};
 $("cerrarInfo").onclick = () => $("info").close();
 $("info").onclick = e => { if (e.target === $("info")) $("info").close(); };
 

@@ -46,5 +46,6 @@ Los cambios de precio y stock en la hoja se ven al recargar la web, sin volver a
 
 ## Uso diario
 - Los pedidos llegan a la pestaña **Pedidos** con estado "Nuevo".
-- El stock **no** baja solo: cuando confirmes el pago, réstalo en la pestaña Cartas.
+- En la web: **Admin > Ventas**. Al pulsar **Marcar pagado** las cartas se descuentan del stock.
+  **Cancelar** un pedido pagado las devuelve. No cambies el stock a mano para esos pedidos.
 - Si cambias el código del script: **Implementar > Administrar implementaciones > editar > Nueva versión**.

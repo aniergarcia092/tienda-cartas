@@ -220,6 +220,20 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #14122a inset;-webkit-text-fill-color:var(--texto);caret-color:var(--texto)}
 input:-moz-autofill{background-color:#14122a;color:var(--texto)}
 @media (max-width:1250px){.mia{grid-template-columns:44px minmax(0,1fr) auto auto;grid-template-areas:"foto datos datos botones" "foto rareza stock precio";row-gap:6px}.etiqueta{justify-self:start}}
+.principal>#ventas{flex:1}
+#nuevos{margin-left:6px;padding:0 8px;border-radius:999px;background:#ff4d5e;font-size:.78rem}
+#filtroEstado{max-width:340px}
+#avisoVentas{color:#ffd166;margin:10px 0}
+#avisoVentas:empty{margin:0 0 10px}
+#pedidos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;color:var(--suave)}
+.pedido{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--borde);border-radius:12px;background:#181236;color:var(--texto);overflow-wrap:anywhere}
+.pedido header{position:static;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+.pedido small{color:var(--suave)}
+.pedido a{color:#6ee7a0}
+.pedido ul{margin:0;padding-left:18px}
+.pedido .total{margin-top:auto;font-weight:800}
+.e-Nuevo{background:#153e8a}.e-Pagado{background:#6e5206;color:#ffe9a8}.e-Entregado{background:#14603a}.e-Cancelado{background:#5a1f2c}
+.pedido .acciones button{width:auto;height:auto;flex:1;padding:9px 10px}
 @media (max-width:899px){
   #panel{grid-template-columns:minmax(0,1fr)}
   .columnas{grid-template-columns:minmax(0,1fr)}
@@ -267,7 +281,7 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
   <p><strong>Total: <span id="total"></span></strong></p>
   <form id="form">
     <label>Nombre<input id="nombre" required maxlength="60" autocomplete="name"></label>
-    <label>Teléfono (10 dígitos)<input id="telefono" type="tel" required maxlength="20" autocomplete="tel"></label>
+    <label>Teléfono (8 dígitos o más)<input id="telefono" type="tel" required maxlength="20" autocomplete="tel"></label>
     <button id="enviar">Enviar pedido por WhatsApp</button>
   </form>
   <p id="estado" role="status"></p>
@@ -305,6 +319,7 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
         <button type="button" class="on" data-ir="arriba">🏠 Panel Principal</button>
         <button type="button" data-ir="secLista">🗂️ Mis Cartas</button>
         <button type="button" data-ir="secCarta">➕ Agregar Carta</button>
+        <button type="button" data-ir="ventas">🛒 Ventas <span id="nuevos" hidden></span></button>
         <button type="button" data-ir="secConfig">⚙️ Configuración</button>
       </nav>
       <div class="caja activa"><span class="punto"></span><div><b>Tienda Activa</b><small>En línea</small></div></div>
@@ -382,6 +397,19 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
           </section>
         </div>
       </div>
+      <section class="col" id="ventas" hidden>
+        <div class="cab-lista">
+          <h3>Ventas</h3>
+          <button type="button" class="sec" id="actualizarPedidos">↻ Actualizar</button>
+        </div>
+        <select id="filtroEstado" aria-label="Filtrar pedidos por estado">
+          <option value="">Pendientes (nuevos y pagados)</option>
+          <option value="todos">Todos</option>
+          <option>Nuevo</option><option>Pagado</option><option>Entregado</option><option>Cancelado</option>
+        </select>
+        <p id="avisoVentas" role="status"></p>
+        <div id="pedidos"></div>
+      </section>
       <footer class="estado-barra"><p id="estadoAdmin" role="status"></p><small id="actualizado"></small></footer>
     </div>
   </div>
@@ -579,6 +607,11 @@ $("verClave").onclick = () => {
 // Menú lateral del panel
 const irA = boton => {
   const destino = boton.dataset.ir;
+  const enVentas = destino === "ventas";
+  $("ventas").hidden = !enVentas;
+  document.querySelector(".columnas").hidden = enVentas;
+  $("filtroMis").style.visibility = enVentas ? "hidden" : "";
+  if (enVentas) cargarPedidos();
   if (destino === "secCarta") cerrarFormulario();
   if (destino === "arriba") $("admin").scrollTo({ top: 0, behavior: "smooth" });
   else $(destino).scrollIntoView({ behavior: "smooth", block: "start" });
@@ -639,7 +672,7 @@ $("form").onsubmit = async e => {
   const nombre = $("nombre").value.trim();
   const telefono = $("telefono").value.replace(/\D/g, "");
   if (!nombre) return $("estado").textContent = "Escribe tu nombre.";
-  if (telefono.length < 10 || telefono.length > 13) return $("estado").textContent = "Escribe un teléfono válido de 10 dígitos.";
+  if (telefono.length < 8 || telefono.length > 13) return $("estado").textContent = "Escribe un teléfono válido (de 8 a 13 dígitos).";
   if (!CONFIG.whatsapp) return $("estado").textContent = "La tienda aún no configuró su número de WhatsApp.";
   const l = lineas();
   if (!l.length) return;

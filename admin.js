@@ -48,6 +48,7 @@ $("login").onsubmit = async e => {
     pintarPropias(ent.cartas); pintarTasa(ent.tasa);
     $("login").hidden = true; $("panel").hidden = false;
     $("clave").value = ""; $("errorLogin").textContent = "";
+    cargarPedidos();               // muestra cuántos pedidos nuevos hay
   } catch (err) { $("errorLogin").textContent = err.message; }
 };
 
@@ -361,3 +362,85 @@ $("formCarta").onsubmit = async e => {
     $("guardarCarta").disabled = false;
   }
 };
+
+// ===== VENTAS =====
+let pedidos = [];
+const BOTONES = { Nuevo: [["Pagado", "Marcar pagado"], ["Cancelado", "Cancelar"]], Pagado: [["Entregado", "Marcar entregado"], ["Cancelado", "Cancelar"]] };
+const avisoVentas = t => $("avisoVentas").textContent = t;
+const explicar = err => err.message === "Acción desconocida."
+  ? "Falta actualizar tu Apps Script y publicar una Nueva versión (ver LEEME.md)." : err.message;
+
+function pintarPedidos() {
+  const filtro = $("filtroEstado").value;
+  const lista = pedidos.filter(p => filtro === "todos" || (filtro ? p.estado === filtro : !!BOTONES[p.estado]));
+  $("pedidos").replaceChildren(...lista.map(tarjetaPedido));
+  if (!lista.length) $("pedidos").textContent = "No hay pedidos en esta vista.";
+  const nuevos = pedidos.filter(p => p.estado === "Nuevo").length;
+  $("nuevos").textContent = nuevos;
+  $("nuevos").hidden = !nuevos;
+}
+
+function tarjetaPedido(p) {
+  const caja = crear("article", undefined, "pedido");
+  const arriba = crear("header");
+  arriba.append(crear("b", p.nombre), crear("span", p.estado, "etiqueta e-" + p.estado.replace(/[^A-Za-z]/g, "")));
+
+  const fecha = new Date(p.fecha);
+  const dato = crear("small", `${p.id} · ${isNaN(fecha) ? p.fecha : fecha.toLocaleString("es", { dateStyle: "short", timeStyle: "short" })}`);
+
+  const tel = p.telefono.replace(/\D/g, "");
+  const wa = crear("a", "WhatsApp: " + p.telefono);
+  wa.href = "https://wa.me/" + (tel.length === 8 ? "53" + tel : tel);   // 8 dígitos: celular de Cuba
+  wa.target = "_blank"; wa.rel = "noopener";
+
+  const cartasPedido = crear("ul");
+  cartasPedido.append(...p.cartas.split("\n").filter(Boolean).map(t => crear("li", t.replace(/ \[[^\]]+\]$/, ""))));
+
+  const botones = crear("div", undefined, "acciones");
+  botones.append(...(BOTONES[p.estado] || []).map(([estado, texto]) => {
+    const b = crear("button", texto, estado === "Cancelado" ? "sec" : "");
+    b.type = "button";
+    b.onclick = () => cambiarEstado(p, estado);
+    return b;
+  }));
+
+  caja.append(arriba, dato, wa, cartasPedido, crear("div", "Total: " + dinero(p.total), "total"), botones);
+  return caja;
+}
+
+async function cargarPedidos() {
+  $("actualizarPedidos").disabled = true;
+  avisoVentas("Cargando pedidos...");
+  try {
+    pedidos = (await api("pedidos")).pedidos;
+    pintarPedidos();
+    avisoVentas("");
+  } catch (err) { avisoVentas(explicar(err)); }
+  $("actualizarPedidos").disabled = false;
+}
+
+async function cambiarEstado(p, estado) {
+  const preguntas = {
+    Pagado: "¿Marcar como pagado? Las cartas se descontarán del stock.",
+    Entregado: "¿Marcar como entregado?",
+    Cancelado: p.estado === "Pagado" ? "¿Cancelar el pedido? Las cartas volverán al stock." : "¿Cancelar el pedido?"
+  };
+  if (!confirm(`${p.nombre}: ${preguntas[estado]}`)) return;
+  const todos = () => $("pedidos").querySelectorAll("button");
+  todos().forEach(b => b.disabled = true);
+  avisoVentas("Guardando...");
+  try {
+    const res = await api("estado", { id: p.id, estado });
+    pedidos = res.pedidos;
+    cerrarFormulario();            // evita guardar después un stock antiguo
+    pintarPropias(res.cartas);
+    pintarPedidos();
+    avisoVentas("Pedido actualizado.");
+    await iniciar();               // actualiza la tienda
+  } catch (err) {
+    avisoVentas(explicar(err));
+    todos().forEach(b => b.disabled = false);
+  }
+}
+$("actualizarPedidos").onclick = cargarPedidos;
+$("filtroEstado").onchange = pintarPedidos;

@@ -35,14 +35,16 @@ input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px so
 input:focus,select:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px #4cc9ff22}
 #buscar{margin-top:6px;padding:13px 16px;background:#14122acc}
 #cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:22px}
-.carta{display:flex;flex-direction:column;gap:6px;padding:10px 10px 12px;background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--borde);border-radius:var(--radio);opacity:0;animation:entra .9s ease forwards;transition:transform .5s ease,box-shadow .5s ease,border-color .5s ease;position:relative;overflow:hidden;box-shadow:0 4px 14px #0005}
-.carta::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#ffffff12 50%,transparent 58%);transform:translateX(-120%);transition:transform 1.6s ease;pointer-events:none}
-.carta:hover{transform:translateY(-3px);border-color:#e8b84b99;box-shadow:0 10px 24px #0008,0 0 14px #e8b84b22}
-.carta:hover::after{transform:translateX(120%)}
-@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.carta{--ty:0px;--rx:0deg;--ry:0deg;display:flex;flex-direction:column;gap:6px;padding:10px 10px 12px;background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--borde);border-radius:var(--radio);position:relative;overflow:hidden;box-shadow:0 4px 14px #0005;transform:perspective(900px) translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .6s ease,border-color .6s ease}
+.carta.entrada{animation:entra .9s cubic-bezier(.2,.7,.2,1) both}
+.carta::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle 170px at var(--mx,50%) var(--my,30%),#ffffff1f,transparent 70%);opacity:0;transition:opacity .6s ease;pointer-events:none;z-index:1}
+.carta:hover{--ty:-4px;border-color:#e8b84b99;box-shadow:0 12px 26px #000a,0 0 16px #e8b84b22;transition:transform .18s ease-out,box-shadow .6s ease,border-color .6s ease}
+.carta:hover::after{opacity:1}
+@keyframes entra{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.foto img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.foto img.lista{opacity:1}
+.carta:hover .foto img{transform:scale(1.04)}
 .foto{aspect-ratio:59/86;border-radius:10px;background:#2a2646;display:grid;place-items:center;color:var(--suave);overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px #ffffff0d}
-.foto img{width:100%;height:100%;object-fit:contain;transition:transform .8s ease}
-.carta:hover .foto img{transform:scale(1.03)}
 .carta h3{font-size:.95rem;font-weight:700;margin:4px 0 0;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .carta small{color:var(--suave);font-size:.8rem}
 .precio{color:var(--oro);font-weight:800;font-size:1.15rem;margin-top:auto;padding-top:6px}
@@ -58,29 +60,39 @@ input:focus,select:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px
 #tipos{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:6px 14px;font-size:.88rem;font-weight:600;border-radius:999px;background:#2a2646;color:var(--texto);border:1px solid var(--borde)}
 .chip.on{background:linear-gradient(135deg,#f6d36e,var(--oro));color:#221a05;border-color:transparent}
-/* ===== BRILLOS POR RAREZA (suaves y lentos) ===== */
-.foto::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background-size:250% 100%;animation:barrido 12s linear infinite}
-@keyframes barrido{from{background-position:200% 0}to{background-position:-100% 0}}
+/* ===== BRILLOS POR RAREZA (solo transform/opacity: fluidos) ===== */
+.foto::after,.foto::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
+.foto::after{will-change:transform}
+@keyframes brilla{0%{transform:translateX(-115%)}45%,100%{transform:translateX(115%)}}
+@keyframes holo{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes centellea{from{opacity:.08}to{opacity:.85}}
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes gira{to{--ang:360deg}}
-@keyframes destello{0%,100%{filter:brightness(1)}50%{filter:brightness(1.07) saturate(1.1)}}
 .nv-rara{border-color:#b4c0e077;box-shadow:0 0 8px #b4c0e033}
-.nv-rara .foto::after{opacity:.45;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 38%,#ffffff66 50%,transparent 62%);animation-duration:12s}
+.nv-rara .foto::after{opacity:.6;mix-blend-mode:screen;background-image:linear-gradient(105deg,transparent 38%,#ffffff66 50%,transparent 62%);animation:brilla 10s ease-in-out infinite}
 .nv-super{border-color:#6fb7ff88;box-shadow:0 0 10px #4cc9ff33}
-.nv-super .foto::after{opacity:.5;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 30%,#6fb7ff55 42%,#ffffff99 50%,#6fb7ff55 58%,transparent 70%);animation-duration:11s}
+.nv-super .foto::after{opacity:.65;mix-blend-mode:screen;background-image:linear-gradient(105deg,transparent 30%,#6fb7ff55 42%,#ffffffaa 50%,#6fb7ff55 58%,transparent 70%);animation:brilla 9s ease-in-out infinite}
 .nv-ultra{border-color:#e8b84b99;box-shadow:0 0 12px #e8b84b33}
-.nv-ultra .foto::after{opacity:.5;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 28%,#ffd76a77 40%,#7fdcff88 50%,#ffd76a77 60%,transparent 72%);animation-duration:11s}
+.nv-ultra .foto::after{opacity:.65;mix-blend-mode:screen;background-image:linear-gradient(105deg,transparent 28%,#ffd76a77 40%,#7fdcff99 50%,#ffd76a77 60%,transparent 72%);animation:brilla 9s ease-in-out infinite}
 .nv-oro{border-color:#ffcf4daa;box-shadow:0 0 14px #ffcf4d33}
-.nv-oro .foto::after{opacity:.5;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 22%,#ffb30077 38%,#fff2b0cc 50%,#ffb30077 62%,transparent 78%);animation-duration:10s}
+.nv-oro .foto::after{opacity:.7;mix-blend-mode:screen;background-image:linear-gradient(105deg,transparent 22%,#ffb30077 38%,#fff2b0cc 50%,#ffb30077 62%,transparent 78%);animation:brilla 8s ease-in-out infinite}
 .nv-platino{border-color:#d9f3ffaa;box-shadow:0 0 14px #bfeaff33}
-.nv-platino .foto::after{opacity:.5;mix-blend-mode:screen;background-image:linear-gradient(115deg,transparent 22%,#9fe3ff77 38%,#ffffffcc 50%,#9fe3ff77 62%,transparent 78%);animation-duration:10s}
+.nv-platino .foto::after{opacity:.7;mix-blend-mode:screen;background-image:linear-gradient(105deg,transparent 22%,#9fe3ff77 38%,#ffffffcc 50%,#9fe3ff77 62%,transparent 78%);animation:brilla 8s ease-in-out infinite}
 .nv-secreta{border-color:#c58cff99;box-shadow:0 0 12px #c58cff33}
-.nv-secreta .foto::after{opacity:.3;mix-blend-mode:screen;background-size:300% 100%;background-image:repeating-linear-gradient(115deg,#ff6ec7 0,#ffd86e 8%,#6effb2 16%,#6ec9ff 24%,#b36eff 32%,#ff6ec7 40%);animation-duration:16s}
+.nv-secreta .foto::after{inset:0 auto 0 0;width:200%;opacity:.3;mix-blend-mode:screen;background-image:repeating-linear-gradient(115deg,#ff6ec7 0,#ffd86e 5%,#6effb2 10%,#6ec9ff 15%,#b36eff 20%,#ff6ec7 25%);animation:holo 18s ease-in-out infinite alternate}
 .nv-legendaria{border-color:#ffffffaa;box-shadow:0 0 14px #ffffff33,0 0 20px #c58cff22}
-.nv-legendaria .foto::after{opacity:.4;mix-blend-mode:screen;background-size:300% 100%;background-image:radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 65%,#fff 0 1.5px,transparent 2px),repeating-linear-gradient(115deg,#ff6ec7 0,#ffd86e 7%,#6effb2 14%,#6ec9ff 21%,#b36eff 28%,#ff6ec7 35%);animation-duration:14s}
-.nv-legendaria .foto img{animation:destello 7s ease-in-out infinite}
-/* Cartas de más de $1 USD: marco dorado fino y lento */
-.carta.premium::before{content:"";position:absolute;inset:0;border-radius:var(--radio);padding:1.5px;pointer-events:none;z-index:2;background:conic-gradient(from var(--ang),#e8b84b,#fff6c8aa,#e8b84b,#7a5410,#e8b84b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:gira 14s linear infinite;opacity:.85}
+.nv-legendaria .foto::after{inset:0 auto 0 0;width:200%;opacity:.38;mix-blend-mode:screen;background-image:repeating-linear-gradient(115deg,#ff6ec7 0,#ffd86e 5%,#6effb2 10%,#6ec9ff 15%,#b36eff 20%,#ff6ec7 25%);animation:holo 14s ease-in-out infinite alternate}
+.nv-secreta .foto::before,.nv-legendaria .foto::before{mix-blend-mode:screen;background-image:radial-gradient(circle at 20% 25%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 75% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 45% 78%,#fff 0 1.4px,transparent 2.4px),radial-gradient(circle at 85% 85%,#fff 0 1px,transparent 2px);animation:centellea 3.5s ease-in-out infinite alternate;z-index:1}
+.nv-secreta .foto::before{animation-duration:5s}
+/* destellos desfasados para que no brillen todas a la vez */
+.carta:nth-child(2n) .foto::after{animation-delay:-2.5s}
+.carta:nth-child(3n) .foto::after{animation-delay:-5s}
+.carta:nth-child(5n) .foto::after{animation-delay:-7.5s}
+.carta:nth-child(2n) .foto::before{animation-delay:-1.5s}
+.carta:nth-child(3n) .foto::before{animation-delay:-3s}
+/* Cartas de más de $1 USD: marco dorado; gira al pasar el mouse */
+.carta.premium::before{content:"";position:absolute;inset:0;border-radius:var(--radio);padding:1.5px;pointer-events:none;z-index:2;background:conic-gradient(from var(--ang),#e8b84b,#fff6c8aa,#e8b84b,#7a5410,#e8b84b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.7;transition:opacity .6s ease;animation:gira 7s linear infinite;animation-play-state:paused}
+.carta.premium:hover::before{opacity:1;animation-play-state:running}
 .carta.premium .precio{text-shadow:0 0 10px #e8b84b55}
 dialog{width:min(460px,calc(100% - 24px));max-height:90vh;padding:18px;border:1px solid var(--borde);border-radius:18px;background:var(--panel);color:var(--texto);animation:entra .5s ease both;box-shadow:0 20px 60px #000b}
 dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
@@ -320,33 +332,52 @@ function nivelBrillo(detalle) {
   return ""; // Common, Short Print, etc.: sin brillo
 }
 
+// Las tarjetas se construyen una sola vez y se reutilizan: sin parpadeos al buscar o comprar.
+const nodosCarta = new Map();   // id -> { firma, el, boton, c }
+const firmaCarta = c => [c.nombre, c.detalle, c.precio, c.stock, c.imagen, c.tipo, tasa].join("|");
+
+function construirCarta(c, n) {
+  const div = crear("article", undefined, "carta entrada");
+  div.style.animationDelay = Math.min(n, 20) * 70 + "ms";
+  div.addEventListener("animationend", e => {
+    if (e.target === div && e.animationName === "entra") { div.classList.remove("entrada"); div.style.animationDelay = ""; }
+  });
+  const nv = nivelBrillo(c.detalle);
+  if (nv) div.classList.add("nv-" + nv);
+  if (c.precio > 1) div.classList.add("premium");
+  const foto = crear("div", c.imagen ? undefined : "Sin foto", "foto");
+  if (c.imagen) {
+    const img = crear("img");
+    img.alt = c.nombre; img.loading = "lazy"; img.decoding = "async";
+    img.onload = img.onerror = () => img.classList.add("lista");
+    img.src = c.imagen;
+    foto.append(img);
+  }
+  const inf = crear("button", "Efecto de carta", "btn-info");
+  inf.type = "button";
+  inf.onclick = () => verInfo(c);
+  const boton = crear("button");
+  boton.onclick = () => cambiar(c.id, 1);
+  div.append(foto, crear("h3", c.nombre), crear("small", c.detalle),
+    crear("small", "Disponibles: " + c.stock), crear("span", usd(c.precio), "precio"), crear("small", cup(c.precio), "cup"), inf, boton);
+  return { firma: firmaCarta(c), el: div, boton };
+}
+
 function pintarCartas() {
   const q = $("buscar").value.toLowerCase();
   const lista = cartas.filter(c => (c.nombre + " " + c.detalle).toLowerCase().includes(q) && coincideTipo(c));
   const orden = $("orden").value;
   if (orden) lista.sort((a, b) => orden === "asc" ? a.precio - b.precio : b.precio - a.precio);
-  $("cartas").replaceChildren(...lista.map((c, i) => {
-    const div = crear("article", undefined, "carta");
-    div.style.animationDelay = Math.min(i, 20) * 70 + "ms";
-    const nv = nivelBrillo(c.detalle);
-    if (nv) div.classList.add("nv-" + nv);
-    if (c.precio > 1) div.classList.add("premium");
-    const foto = crear("div", c.imagen ? undefined : "Sin foto", "foto");
-    if (c.imagen) {
-      const img = crear("img"); img.src = c.imagen; img.alt = c.nombre; img.loading = "lazy";
-      foto.append(img);
-    }
-    const inf = crear("button", "Efecto de carta", "btn-info");
-    inf.type = "button";
-    inf.onclick = () => verInfo(c);
+  let nuevas = 0;
+  const els = lista.map(c => {
+    let n = nodosCarta.get(c.id);
+    if (!n || n.firma !== firmaCarta(c)) { n = construirCarta(c, nuevas++); nodosCarta.set(c.id, n); }
     const enCarrito = carrito[c.id] || 0;
-    const b = crear("button", c.stock < 1 ? "Agotada" : enCarrito >= c.stock ? "Ya en carrito" : "Comprar");
-    b.disabled = enCarrito >= c.stock;
-    b.onclick = () => cambiar(c.id, 1);
-    div.append(foto, crear("h3", c.nombre), crear("small", c.detalle),
-      crear("small", "Disponibles: " + c.stock), crear("span", usd(c.precio), "precio"), crear("small", cup(c.precio), "cup"), inf, b);
-    return div;
-  }));
+    n.boton.textContent = c.stock < 1 ? "Agotada" : enCarrito >= c.stock ? "Ya en carrito" : "Comprar";
+    n.boton.disabled = enCarrito >= c.stock;
+    return n.el;
+  });
+  $("cartas").replaceChildren(...els);
   if (!lista.length) $("cartas").textContent = "No se encontraron cartas.";
 }
 
@@ -557,7 +588,38 @@ $("form").onsubmit = async e => {
 
 $("verCarrito").onclick = () => { pintarCarrito(); $("carrito").showModal(); };
 $("cerrar").onclick = () => $("carrito").close();
-$("buscar").oninput = pintarCartas;
+let esperaBuscar = 0;
+$("buscar").oninput = () => { clearTimeout(esperaBuscar); esperaBuscar = setTimeout(pintarCartas, 120); };
+
+// Inclinación suave y brillo que sigue al mouse (solo con mouse y sin "reducir movimiento").
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let cartaActiva = null, rect = null, ev = null, cuadro = 0;
+  $("cartas").addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const c = e.target.closest(".carta");
+    if (!c) return;
+    if (c !== cartaActiva) { cartaActiva = c; rect = c.getBoundingClientRect(); }
+    ev = e;
+    if (cuadro) return;
+    cuadro = requestAnimationFrame(() => {
+      cuadro = 0;
+      if (!cartaActiva) return;
+      const x = (ev.clientX - rect.left) / rect.width, y = (ev.clientY - rect.top) / rect.height;
+      cartaActiva.style.setProperty("--ry", ((x - .5) * 7).toFixed(2) + "deg");
+      cartaActiva.style.setProperty("--rx", ((.5 - y) * 7).toFixed(2) + "deg");
+      cartaActiva.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      cartaActiva.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    });
+  });
+  $("cartas").addEventListener("pointerout", e => {
+    const c = e.target.closest(".carta");
+    if (c && !c.contains(e.relatedTarget)) {
+      c.style.removeProperty("--rx"); c.style.removeProperty("--ry");
+      if (cartaActiva === c) cartaActiva = null;
+    }
+  });
+  addEventListener("scroll", () => { cartaActiva = null; }, { passive: true });
+}
 $("orden").onchange = pintarCartas;
 $("tipos").replaceChildren(...TIPOS.map(([valor, texto]) => {
   const b = crear("button", texto, "chip" + (valor === filtroTipo ? " on" : ""));

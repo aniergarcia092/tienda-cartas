@@ -50,6 +50,8 @@ input:focus,select:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px
 .carta button{width:100%}
 .carta .btn-info{background:linear-gradient(135deg,#3fcf74,#1faf54);color:#fff;font-size:.9rem}
 #infoMeta{color:var(--azul);font-size:.88rem;font-weight:600;margin:0 0 8px}
+#infoIdioma{margin:0 0 10px;padding:6px 14px;font-size:.9rem}
+#infoNota{color:var(--suave);font-size:.78rem;margin:10px 0 0}
 #infoTexto{white-space:pre-line;margin:0;line-height:1.55}
 #filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 #orden{width:auto;max-width:100%}
@@ -143,7 +145,9 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
   <button class="cerrar" id="cerrarInfo" aria-label="Cerrar">✕</button>
   <h2 id="infoTitulo"></h2>
   <p id="infoMeta"></p>
+  <button id="infoIdioma" class="sec" type="button" hidden>Español</button>
   <p id="infoTexto"></p>
+  <p id="infoNota" hidden>Traducción automática: puede tener errores.</p>
 </dialog>
 
 <dialog id="admin">
@@ -265,12 +269,82 @@ function pintarCartas() {
 
 // Efecto de la carta: se consulta a YGOPRODeck (en inglés) la primera vez y se guarda en memoria.
 const infoCache = {};
-let infoActual = "";
+let infoActual = "", infoDatos = null, enEspanol = false;
+const infoEs = {};
+const ES = {
+  "Normal Monster": "Monstruo Normal", "Effect Monster": "Monstruo de Efecto", "Flip Effect Monster": "Monstruo de Efecto Volteo",
+  "Tuner Monster": "Monstruo Cantante", "Synchro Monster": "Monstruo Sincronía", "Synchro Tuner Monster": "Monstruo Sincronía Cantante",
+  "Fusion Monster": "Monstruo Fusión", "Ritual Monster": "Monstruo Ritual", "Ritual Effect Monster": "Monstruo Ritual de Efecto",
+  "XYZ Monster": "Monstruo XYZ", "Link Monster": "Monstruo Link", "Pendulum Effect Monster": "Monstruo Péndulo de Efecto",
+  "Pendulum Normal Monster": "Monstruo Péndulo Normal", "Spirit Monster": "Monstruo Spirit", "Union Effect Monster": "Monstruo Union de Efecto",
+  "Gemini Monster": "Monstruo Gemini", "Toon Monster": "Monstruo Toon", "Spell Card": "Carta de Magia", "Trap Card": "Carta de Trampa",
+  LIGHT: "LUZ", DARK: "OSCURIDAD", EARTH: "TIERRA", WATER: "AGUA", FIRE: "FUEGO", WIND: "VIENTO", DIVINE: "DIVINO",
+  Dragon: "Dragón", Spellcaster: "Lanzador de Conjuros", Warrior: "Guerrero", Zombie: "Zombi", Machine: "Máquina", Fiend: "Demonio",
+  Fairy: "Hada", Beast: "Bestia", "Beast-Warrior": "Bestia Guerrera", "Winged Beast": "Bestia Alada", Dinosaur: "Dinosaurio",
+  Reptile: "Reptil", Fish: "Pez", "Sea Serpent": "Serpiente Marina", Pyro: "Piro", Thunder: "Trueno", Rock: "Roca", Plant: "Planta",
+  Insect: "Insecto", Psychic: "Psíquico", "Divine-Beast": "Bestia Divina", Cyberse: "Cyberso", "Creator-God": "Dios Creador",
+  Illusion: "Ilusión", "Quick-Play": "Juego Rápido", Continuous: "Continua", Equip: "Equipo", Field: "Campo", Counter: "Contraria"
+};
+function metaDe(d, es) {
+  const t = x => (es && ES[x]) || x;
+  return [t(d.type), d.attribute && t(d.attribute), d.race && t(d.race), d.level && "Nivel " + d.level,
+    d.atk !== undefined && "ATK " + d.atk, d.def !== undefined && "DEF " + d.def].filter(Boolean).join(" · ");
+}
+// Traducción automática al español (gratis, sin clave). Primero Google; si falla, MyMemory.
+async function traducir(texto) {
+  try {
+    const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=" + encodeURIComponent(texto), { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error("no");
+    const t = (await r.json())[0].map(x => x[0]).join("");
+    if (!t) throw new Error("no");
+    return t;
+  } catch {
+    const trozos = texto.match(/[^.\n]+[.\n]*/g) || [texto];
+    const grupos = [];
+    for (const p of trozos) {
+      if (grupos.length && (grupos[grupos.length - 1] + p).length < 450) grupos[grupos.length - 1] += p; else grupos.push(p);
+    }
+    const out = [];
+    for (const g of grupos) {
+      const r = await fetch("https://api.mymemory.translated.net/get?langpair=en|es&q=" + encodeURIComponent(g), { signal: AbortSignal.timeout(15000) });
+      const j = await r.json();
+      if (!r.ok || !j.responseData || !j.responseData.translatedText) throw new Error("no");
+      out.push(j.responseData.translatedText);
+    }
+    return out.join(" ");
+  }
+}
+$("infoIdioma").onclick = async () => {
+  const d = infoDatos, b = $("infoIdioma");
+  if (!d) return;
+  if (enEspanol) {
+    enEspanol = false;
+    $("infoMeta").textContent = metaDe(d, false); $("infoTexto").textContent = d.desc;
+    b.textContent = "Español"; $("infoNota").hidden = true;
+    return;
+  }
+  b.disabled = true; b.textContent = "Traduciendo...";
+  try {
+    if (!infoEs[d.id]) infoEs[d.id] = await traducir(d.desc);
+    if (infoDatos !== d) return;
+    enEspanol = true;
+    $("infoMeta").textContent = metaDe(d, true); $("infoTexto").textContent = infoEs[d.id];
+    b.textContent = "English"; $("infoNota").hidden = false;
+  } catch {
+    if (infoDatos !== d) return;
+    b.textContent = "Español";
+    $("infoNota").textContent = "No se pudo traducir. Inténtalo de nuevo."; $("infoNota").hidden = false;
+    setTimeout(() => { $("infoNota").textContent = "Traducción automática: puede tener errores."; if (!enEspanol) $("infoNota").hidden = true; }, 3000);
+  }
+  b.disabled = false;
+};
 async function verInfo(c) {
   infoActual = c.id;
   $("infoTitulo").textContent = c.nombre;
   $("infoMeta").textContent = "";
   $("infoTexto").textContent = "Cargando...";
+  infoDatos = null; enEspanol = false;
+  $("infoIdioma").hidden = true; $("infoIdioma").disabled = false; $("infoNota").hidden = true;
   if (!$("info").open) $("info").showModal();
   try {
     if (!infoCache[c.nombre]) {
@@ -282,9 +356,10 @@ async function verInfo(c) {
     }
     if (infoActual !== c.id) return;
     const d = infoCache[c.nombre];
-    $("infoMeta").textContent = [d.type, d.attribute, d.race, d.level && "Nivel " + d.level,
-      d.atk !== undefined && "ATK " + d.atk, d.def !== undefined && "DEF " + d.def].filter(Boolean).join(" · ");
+    infoDatos = d;
+    $("infoMeta").textContent = metaDe(d, false);
     $("infoTexto").textContent = d.desc;
+    $("infoIdioma").textContent = "Español"; $("infoIdioma").hidden = false;
   } catch {
     if (infoActual === c.id) $("infoTexto").textContent = "No se pudo cargar la información de esta carta. Inténtalo de nuevo.";
   }

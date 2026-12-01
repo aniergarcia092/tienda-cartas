@@ -255,16 +255,22 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
   .col{padding:12px}
 }
 /* ===== PORTADA ===== */
-#portada{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+#portada{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;overflow:hidden}
+.acceso{position:relative;z-index:2}
+.lado{position:absolute;bottom:0;height:min(88vh,820px);width:auto;max-width:34vw;object-fit:contain;object-position:bottom;pointer-events:none;user-select:none;z-index:0;opacity:.95;filter:drop-shadow(0 0 28px #4cc9ff33);-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent);animation:flota 7s ease-in-out infinite alternate}
+.lado.izq{left:max(0px,calc(50% - 380px - 34vw + 40px))}
+.lado.der{right:max(0px,calc(50% - 380px - 34vw + 40px));animation-delay:-3.5s;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent),linear-gradient(to right,transparent,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,#000 78%,transparent),linear-gradient(to right,transparent,#000 22%);mask-composite:intersect}
+@keyframes flota{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+@media (max-width:900px){.lado{opacity:.28;max-width:60vw;height:70vh}.lado.izq{left:-14vw}.lado.der{right:-14vw}}
 .acceso{width:min(380px,100%);display:grid;gap:12px;padding:32px 24px;text-align:center;border:1px solid var(--borde);border-radius:22px;background:linear-gradient(165deg,var(--panel2),var(--panel));box-shadow:0 20px 60px #000a,0 0 30px #4cc9ff14;animation:entra .9s ease both}
 .acceso h2{margin:0;font-size:1.7rem;line-height:1.2}
 .acceso p{margin:0 0 8px;color:var(--suave)}
 .acceso button{width:100%;padding:13px;font-size:1rem}
-.abanico{display:flex;justify-content:center;height:92px;margin-bottom:8px}
-.abanico i{width:52px;height:76px;margin:6px -8px 0;border:2px solid var(--oro);border-radius:8px;background:linear-gradient(160deg,#3a2f7a,#14122a);box-shadow:0 6px 16px #0008}
-.abanico i:first-child{transform:rotate(-14deg) translateY(6px)}
-.abanico i:nth-child(2){position:relative;z-index:1;margin-top:0}
-.abanico i:last-child{transform:rotate(14deg) translateY(6px)}
+.abanico{display:flex;justify-content:center;align-items:flex-end;height:150px;margin-bottom:10px}
+.abanico img{width:94px;height:auto;aspect-ratio:735/1072;object-fit:cover;margin:0 -12px;border:2px solid var(--oro);border-radius:8px;background:#14122a;box-shadow:0 8px 20px #000a}
+.abanico img:first-child{transform:rotate(-12deg) translateY(10px)}
+.abanico img:nth-child(2){position:relative;z-index:1;width:104px;transform:translateY(-4px);box-shadow:0 10px 26px #000c,0 0 18px #e8b84b55}
+.abanico img:last-child{transform:rotate(12deg) translateY(10px)}
 [hidden]{display:none!important}
 @media (max-width:480px){#cartas{grid-template-columns:repeat(2,1fr);gap:12px}header{padding:10px 12px}h1{font-size:1rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.carta{opacity:1}}
@@ -273,8 +279,10 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
 <body>
 <div class="estrellas"></div>
 <div id="portada">
+  <img class="lado izq" src="fotos/portada/lado-izq.webp" alt="" aria-hidden="true">
+  <img class="lado der" src="fotos/portada/lado-der.webp" alt="" aria-hidden="true">
   <div class="acceso">
-    <div class="abanico" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="abanico" aria-hidden="true"><img src="fotos/portada/maga-izq.webp" alt=""><img src="fotos/portada/maga-centro.webp" alt=""><img src="fotos/portada/maga-der.webp" alt=""></div>
     <h2 id="portadaTitulo"></h2>
     <p>¿Cómo quieres entrar?</p>
     <button type="button" id="entrarVisitante">🛍️ Entrar como visitante</button>

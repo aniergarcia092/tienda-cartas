@@ -122,7 +122,7 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 #admin label{font-size:.85rem;font-weight:600;color:var(--suave);margin-top:12px}
 #admin label input,#admin label select{margin-top:5px;color:var(--texto);font-weight:400;font-size:1rem}
 #login{max-width:380px;margin:48px auto 0;padding:24px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(165deg,var(--panel2),var(--panel));box-shadow:0 12px 40px #0008}
-.campo-clave{position:relative}
+.campo-clave{position:relative;display:block}
 .campo-clave input{padding-right:48px}
 .ojo{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;background:none;color:var(--suave);font-size:1.1rem;box-shadow:none}
 .ojo:hover:not(:disabled){transform:translateY(-50%);box-shadow:none;background:#2a2646;filter:none}
@@ -442,9 +442,9 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
               <h4>Mi cuenta</h4>
               <p class="nota" id="cuentaActual"></p>
               <form id="formClave">
-                <label>Contraseña actual<input id="kActual" type="password" required maxlength="100" autocomplete="current-password"></label>
-                <label>Contraseña nueva (mínimo 10 caracteres)<input id="kNueva" type="password" required minlength="10" maxlength="100" autocomplete="new-password"></label>
-                <label>Repite la contraseña nueva<input id="kRepite" type="password" required minlength="10" maxlength="100" autocomplete="new-password"></label>
+                <label>Contraseña actual<span class="campo-clave"><input id="kActual" type="password" required maxlength="100" autocomplete="current-password"><button type="button" class="ojo" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button></span></label>
+                <label>Contraseña nueva (mínimo 10 caracteres)<span class="campo-clave"><input id="kNueva" type="password" required minlength="10" maxlength="100" autocomplete="new-password"><button type="button" class="ojo" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button></span></label>
+                <label>Repite la contraseña nueva<span class="campo-clave"><input id="kRepite" type="password" required minlength="10" maxlength="100" autocomplete="new-password"><button type="button" class="ojo" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button></span></label>
                 <p><button id="guardarClave">Cambiar contraseña</button> <button type="button" class="sec" id="botonCerrarSesion">Cerrar sesión</button></p>
               </form>
             </div>
@@ -454,7 +454,7 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
               <form id="formAdmin">
                 <label>Correo<input id="aCorreo" type="email" required maxlength="100" autocomplete="off"></label>
                 <label>Usuario<input id="aUsuario" required minlength="3" maxlength="30" autocomplete="off" placeholder="ej. maria"></label>
-                <label>Contraseña (mínimo 10 caracteres)<input id="aClave" type="password" required minlength="10" maxlength="100" autocomplete="new-password"></label>
+                <label>Contraseña (mínimo 10 caracteres)<span class="campo-clave"><input id="aClave" type="password" required minlength="10" maxlength="100" autocomplete="new-password"><button type="button" class="ojo" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button></span></label>
                 <p><button id="agregarAdmin">Agregar administrador</button></p>
               </form>
             </div>
@@ -663,12 +663,14 @@ async function verInfo(c) {
     if (infoActual === c.id) $("infoTexto").textContent = "No se pudo cargar la información de esta carta. Inténtalo de nuevo.";
   }
 }
-$("verClave").onclick = () => {
-  const ver = $("clave").type === "password";
-  $("clave").type = ver ? "text" : "password";
-  $("verClave").textContent = ver ? "🙈" : "👁";
-  $("verClave").title = $("verClave").ariaLabel = ver ? "Ocultar contraseña" : "Mostrar contraseña";
-};
+// Ojito: muestra u oculta la contraseña de su campo
+document.querySelectorAll(".ojo").forEach(b => b.onclick = () => {
+  const campo = b.parentElement.querySelector("input");
+  const ver = campo.type === "password";
+  campo.type = ver ? "text" : "password";
+  b.textContent = ver ? "🙈" : "👁";
+  b.title = b.ariaLabel = ver ? "Ocultar contraseña" : "Mostrar contraseña";
+});
 // Menú lateral del panel
 const irA = boton => {
   const destino = boton.dataset.ir;

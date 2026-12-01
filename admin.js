@@ -47,6 +47,7 @@ $("login").onsubmit = async e => {
   $("errorLogin").textContent = "Entrando...";
   try {
     const ent = await api("entrar", { usuario: $("usuario").value, clave: $("clave").value });
+    if (!ent.usuario || !ent.token) throw new Error("Tu Apps Script es una versión vieja. Pega el google-apps-script.gs nuevo y publica una Nueva versión.");
     usuario = ent.usuario; token = ent.token; esPrincipal = ent.principal;
     pintarPropias(ent.cartas); pintarTasa(ent.tasa);
     $("login").hidden = true; $("panel").hidden = false;
@@ -463,6 +464,7 @@ function cerrarSesion(mensaje) {
   usuario = token = ""; esPrincipal = false;
   cerrarFormulario();
   $("formClave").reset(); $("formAdmin").reset();
+  document.querySelectorAll(".ojo").forEach(b => { b.parentElement.querySelector("input").type = "password"; b.textContent = "👁"; });
   $("listaAdmins").replaceChildren();
   $("panel").hidden = true; $("login").hidden = false;
   $("errorLogin").textContent = typeof mensaje === "string" ? mensaje : "";

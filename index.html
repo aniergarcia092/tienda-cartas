@@ -211,7 +211,17 @@ select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid 
 .acciones button{display:grid;place-items:center;width:38px;height:38px;padding:0}
 #admin .acciones .borrar{color:#ff4d5e;background:#321638}
 .acciones svg{fill:currentColor}
-#formTasa p{margin:12px 0 0}
+#secConfig form p{margin:12px 0 0}
+#secConfig h3{margin-bottom:6px}
+#secConfig h4{margin:0 0 4px;font-size:1.05rem}
+#secConfig .bloque+.bloque{margin-top:22px;padding-top:18px;border-top:1px solid var(--borde)}
+#secConfig .nota,#avisoCfg{margin:0 0 4px;color:var(--suave);font-size:.9rem}
+#avisoCfg:empty{display:none}
+#avisoCfg{margin-top:16px}
+.adm-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;border:1px solid var(--borde);border-radius:12px;background:#120d2b}
+.adm-fila div{display:grid;min-width:0}
+.adm-fila small{color:var(--suave);overflow:hidden;text-overflow:ellipsis}
+#admin .adm-fila .borrar{flex-shrink:0;width:auto;padding:8px 14px;color:#ff4d5e;background:#321638}
 .estado-barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--borde);border-radius:12px;background:#1b1442;position:sticky;bottom:8px;z-index:8;font-size:.9rem}
 #estadoAdmin{margin:0}
 #estadoAdmin::before{content:"✅ "}
@@ -244,6 +254,17 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
   .estado-barra{position:static}
   .col{padding:12px}
 }
+/* ===== PORTADA ===== */
+#portada{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.acceso{width:min(380px,100%);display:grid;gap:12px;padding:32px 24px;text-align:center;border:1px solid var(--borde);border-radius:22px;background:linear-gradient(165deg,var(--panel2),var(--panel));box-shadow:0 20px 60px #000a,0 0 30px #4cc9ff14;animation:entra .9s ease both}
+.acceso h2{margin:0;font-size:1.7rem;line-height:1.2}
+.acceso p{margin:0 0 8px;color:var(--suave)}
+.acceso button{width:100%;padding:13px;font-size:1rem}
+.abanico{display:flex;justify-content:center;height:92px;margin-bottom:8px}
+.abanico i{width:52px;height:76px;margin:6px -8px 0;border:2px solid var(--oro);border-radius:8px;background:linear-gradient(160deg,#3a2f7a,#14122a);box-shadow:0 6px 16px #0008}
+.abanico i:first-child{transform:rotate(-14deg) translateY(6px)}
+.abanico i:nth-child(2){position:relative;z-index:1;margin-top:0}
+.abanico i:last-child{transform:rotate(14deg) translateY(6px)}
 [hidden]{display:none!important}
 @media (max-width:480px){#cartas{grid-template-columns:repeat(2,1fr);gap:12px}header{padding:10px 12px}h1{font-size:1rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.carta{opacity:1}}
@@ -251,11 +272,20 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
 </head>
 <body>
 <div class="estrellas"></div>
-<header>
+<div id="portada">
+  <div class="acceso">
+    <div class="abanico" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="portadaTitulo"></h2>
+    <p>¿Cómo quieres entrar?</p>
+    <button type="button" id="entrarVisitante">🛍️ Entrar como visitante</button>
+    <button type="button" id="verAdmin" class="sec">🔐 Soy administrador</button>
+  </div>
+</div>
+<header hidden>
   <h1 id="titulo"></h1>
-  <div><button id="verAdmin" class="sec">Admin</button> <button id="verCarrito">🛒 Carrito (<span id="contador">0</span>)</button></div>
+  <div><button id="salir" class="sec" type="button">Salir</button> <button id="verCarrito">🛒 Carrito (<span id="contador">0</span>)</button></div>
 </header>
-<main>
+<main hidden>
   <div class="hero">
     <h2>✨ Cartas Duelistas ✨</h2>
     <p>Encuentra tus cartas favoritas al mejor precio</p>
@@ -302,6 +332,9 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
   <div class="adm-cuerpo">
     <form id="login">
       <h2>🔐 Administrador</h2>
+      <label>Usuario o correo
+        <input id="usuario" required maxlength="100" autocomplete="username" placeholder="admin">
+      </label>
       <label>Contraseña
         <div class="campo-clave">
           <input id="clave" type="password" required autocomplete="current-password" placeholder="Escribe tu contraseña">
@@ -389,11 +422,35 @@ input:-moz-autofill{background-color:#14122a;color:var(--texto)}
             </div>
           </section>
           <section class="col" id="secConfig">
-            <h3>Valor del dólar</h3>
-        <form id="formTasa">
-          <label>1 USD = ¿cuántos CUP?<input id="cTasa" type="number" min="1" step="0.01" required></label>
-          <p><button id="guardarTasa">Guardar valor</button></p>
-        </form>
+            <h3>Configuración</h3>
+            <div class="bloque">
+              <h4>Valor del dólar</h4>
+              <form id="formTasa">
+                <label>1 USD = ¿cuántos CUP?<input id="cTasa" type="number" min="1" step="0.01" required></label>
+                <p><button id="guardarTasa">Guardar valor</button></p>
+              </form>
+            </div>
+            <div class="bloque">
+              <h4>Mi cuenta</h4>
+              <p class="nota" id="cuentaActual"></p>
+              <form id="formClave">
+                <label>Contraseña actual<input id="kActual" type="password" required maxlength="100" autocomplete="current-password"></label>
+                <label>Contraseña nueva (mínimo 10 caracteres)<input id="kNueva" type="password" required minlength="10" maxlength="100" autocomplete="new-password"></label>
+                <label>Repite la contraseña nueva<input id="kRepite" type="password" required minlength="10" maxlength="100" autocomplete="new-password"></label>
+                <p><button id="guardarClave">Cambiar contraseña</button> <button type="button" class="sec" id="botonCerrarSesion">Cerrar sesión</button></p>
+              </form>
+            </div>
+            <div class="bloque" id="bloqueAdmins" hidden>
+              <h4>Administradores</h4>
+              <div id="listaAdmins"></div>
+              <form id="formAdmin">
+                <label>Correo<input id="aCorreo" type="email" required maxlength="100" autocomplete="off"></label>
+                <label>Usuario<input id="aUsuario" required minlength="3" maxlength="30" autocomplete="off" placeholder="ej. maria"></label>
+                <label>Contraseña (mínimo 10 caracteres)<input id="aClave" type="password" required minlength="10" maxlength="100" autocomplete="new-password"></label>
+                <p><button id="agregarAdmin">Agregar administrador</button></p>
+              </form>
+            </div>
+            <p id="avisoCfg" role="status"></p>
           </section>
         </div>
       </div>
@@ -623,7 +680,18 @@ document.querySelectorAll("#lateral nav button").forEach(b => b.onclick = () => 
 $("nuevaCarta").onclick = () => document.querySelector('[data-ir="secCarta"]').click();
 $("verMenu").onclick = e => { e.stopPropagation(); $("lateral").classList.toggle("abierto"); };
 $("panel").addEventListener("click", e => { if (!$("lateral").contains(e.target)) $("lateral").classList.remove("abierto"); });
-$("marcaTienda").textContent = CONFIG.nombreTienda;
+$("marcaTienda").textContent = $("portadaTitulo").textContent = CONFIG.nombreTienda;
+// Portada o tienda. Se recuerda en esta pestaña para no repetir la portada al recargar.
+function mostrarTienda(si) {
+  $("portada").hidden = si;
+  document.querySelector("body>header").hidden = !si;
+  document.querySelector("main").hidden = !si;
+  try { sessionStorage.setItem("visitante", si ? "1" : ""); } catch {}
+  scrollTo({ top: 0, behavior: "instant" });
+}
+$("entrarVisitante").onclick = () => mostrarTienda(true);
+$("salir").onclick = () => mostrarTienda(false);
+try { if (sessionStorage.getItem("visitante")) mostrarTienda(true); } catch {}
 $("cerrarInfo").onclick = () => $("info").close();
 $("info").onclick = e => { if (e.target === $("info")) $("info").close(); };
 

@@ -9,6 +9,7 @@ function preparar() {
   };
   crear('Cartas', ['id', 'nombre', 'detalle', 'precio', 'stock', 'imagen', 'tipo']);
   crear('Pedidos', ['pedido', 'fecha', 'nombre', 'telefono', 'cartas', 'total', 'estado']);
+  crear('Admins', ['usuario', 'correo', 'sal', 'clave', 'creado']);
 }
 
 function responder(datos) {
@@ -88,24 +89,103 @@ function doPost(e) {
 }
 
 // ===== ADMINISTRADOR =====
-// La contraseña se guarda en: Configuración del proyecto > Propiedades de la secuencia de comandos
-// Propiedad: CLAVE_ADMIN
+// Cuenta principal: usuario "admin" y la contraseña de la propiedad CLAVE_ADMIN
+// (Configuración del proyecto > Propiedades de la secuencia de comandos).
+// Cuando el principal cambia su contraseña desde el panel, se guarda en la pestaña "Admins"
+// y CLAVE_ADMIN deja de usarse. Las demás cuentas viven solo en esa pestaña (con hash, nunca en texto).
 
 const API = 'https://db.ygoprodeck.com/api/v7/';
+const PRINCIPAL = 'admin';
+const SESION_VENCIDA = 'Sesión vencida. Entra de nuevo.';
 
-function administrar(p) {
+function hojaAdmins() {
+  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  let h = libro.getSheetByName('Admins');
+  if (!h) { h = libro.insertSheet('Admins'); h.appendRow(['usuario', 'correo', 'sal', 'clave', 'creado']); }
+  return h;
+}
+
+function leerAdmins() {
+  return hojaAdmins().getDataRange().getValues().slice(1).filter(f => f[0] !== '')
+    .map(f => ({ usuario: String(f[0]), correo: String(f[1]), sal: String(f[2]), clave: String(f[3]), creado: f[4] }));
+}
+
+// SHA-256 con sal y 1000 vueltas. Se guarda con prefijo para que Sheets no lo tome por número.
+function resumen(clave, sal) {
+  let h = sal + clave;
+  for (let i = 0; i < 1000; i++) {
+    h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + sal)
+      .map(b => ((b < 0 ? b + 256 : b) + 256).toString(16).slice(1)).join('');
+  }
+  return 'h1:' + h;
+}
+
+function iguales(a, b) {
+  a = String(a); b = String(b);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+// Devuelve el usuario si la contraseña es correcta (se puede entrar con usuario o con correo), o null.
+function verificar(ident, clave) {
+  const id = String(ident || '').trim().toLowerCase();
+  clave = String(clave || '');
+  if (!id || !clave) return null;
+  const a = leerAdmins().find(a => a.usuario === id || (a.correo && a.correo.toLowerCase() === id));
+  if (a) return iguales(resumen(clave, a.sal), a.clave) ? a.usuario : null;
+  if (id === PRINCIPAL) {
+    const maestra = PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN');
+    if (maestra && maestra.length >= 10 && iguales(clave, maestra)) return PRINCIPAL;
+  }
+  return null;
+}
+
+function guardarClave(usuario, clave, correo) {
+  const hoja = hojaAdmins();
+  const sal = Utilities.getUuid();
+  const fila = filaDe(hoja, usuario);
+  if (fila) hoja.getRange(fila, 3, 1, 2).setValues([[sal, resumen(clave, sal)]]);
+  else hoja.appendRow([usuario, correo || '', sal, resumen(clave, sal), new Date()]);
+}
+
+function existeAdmin(usuario) {
+  return usuario === PRINCIPAL || leerAdmins().some(a => a.usuario === usuario);
+}
+
+function bloqueado(cache) {
+  return Number(cache.get('fallos') || 0) >= 10;
+}
+function falloUno(cache) {
+  cache.put('fallos', String(Number(cache.get('fallos') || 0) + 1), 600);
+}
+
+function entrar(p) {
   const cache = CacheService.getScriptCache();
-  const fallos = Number(cache.get('fallos') || 0);
-  if (fallos >= 10) return responder({ ok: false, error: 'Demasiados intentos. Espera 10 minutos.' });
-  const clave = PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN');
-  if (!clave || clave.length < 10) {
+  if (bloqueado(cache)) return responder({ ok: false, error: 'Demasiados intentos. Espera 10 minutos.' });
+  if (!leerAdmins().length && !(PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN') || '').length) {
     return responder({ ok: false, error: 'Configura CLAVE_ADMIN (mínimo 10 caracteres) en Apps Script.' });
   }
-  if (p.clave !== clave) {
-    cache.put('fallos', String(fallos + 1), 600);
-    return responder({ ok: false, error: 'Contraseña incorrecta.' });
-  }
-  if (p.accion === 'entrar') return responder({ ok: true, cartas: leerCartas(), tasa: leerTasa() });
+  const usuario = verificar(p.usuario, p.clave);
+  if (!usuario) { falloUno(cache); return responder({ ok: false, error: 'Usuario o contraseña incorrectos.' }); }
+  cache.remove('fallos');
+  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  cache.put('s_' + token, usuario, 21600); // la sesión dura 6 horas
+  return responder({ ok: true, token: token, usuario: usuario, principal: usuario === PRINCIPAL,
+    cartas: leerCartas(), tasa: leerTasa() });
+}
+
+function administrar(p) {
+  if (p.accion === 'entrar') return entrar(p);
+  const cache = CacheService.getScriptCache();
+  const token = String(p.token || '');
+  const usuario = token ? cache.get('s_' + token) : null;
+  if (!usuario || !existeAdmin(usuario)) return responder({ ok: false, error: SESION_VENCIDA });
+  if (p.accion === 'salir') { cache.remove('s_' + token); return responder({ ok: true }); }
+  if (p.accion === 'cambiarClave') return cambiarClave(usuario, p);
+  if (p.accion === 'admins') return soloPrincipal(usuario) || responder({ ok: true, admins: listaAdmins() });
+  if (p.accion === 'agregarAdmin') return soloPrincipal(usuario) || agregarAdmin(p);
+  if (p.accion === 'quitarAdmin') return soloPrincipal(usuario) || quitarAdmin(String(p.quitar || ''));
   if (p.accion === 'tasa') {
     const t = Number(p.tasa);
     if (!(t > 0) || t > 1000000) return responder({ ok: false, error: 'Escribe un valor válido.' });
@@ -269,4 +349,57 @@ function moverStock(hoja, texto, signo) {
   }
   cambios.forEach(c => c[0].setValue(c[1]));
   return '';
+}
+
+// ===== CUENTAS =====
+function soloPrincipal(usuario) {
+  return usuario === PRINCIPAL ? null : responder({ ok: false, error: 'Solo el administrador principal puede hacer esto.' });
+}
+
+function cambiarClave(usuario, p) {
+  const cache = CacheService.getScriptCache();
+  if (bloqueado(cache)) return responder({ ok: false, error: 'Demasiados intentos. Espera 10 minutos.' });
+  const actual = String(p.actual || ''), nueva = String(p.nueva || '');
+  if (!verificar(usuario, actual)) { falloUno(cache); return responder({ ok: false, error: 'La contraseña actual no es correcta.' }); }
+  if (nueva.length < 10 || nueva.length > 100) return responder({ ok: false, error: 'La contraseña nueva debe tener entre 10 y 100 caracteres.' });
+  if (nueva === actual) return responder({ ok: false, error: 'La contraseña nueva debe ser distinta de la actual.' });
+  guardarClave(usuario, nueva);
+  return responder({ ok: true });
+}
+
+function listaAdmins() {
+  const filas = leerAdmins();
+  const lista = filas.filter(a => a.usuario !== PRINCIPAL)
+    .map(a => ({ usuario: a.usuario, correo: a.correo, principal: false }));
+  const yo = filas.find(a => a.usuario === PRINCIPAL);
+  lista.unshift({ usuario: PRINCIPAL, correo: yo ? yo.correo : '', principal: true });
+  return lista;
+}
+
+function agregarAdmin(p) {
+  const usuario = String(p.nuevoUsuario || '').trim().toLowerCase();
+  const correo = String(p.correo || '').trim().toLowerCase();
+  const clave = String(p.nuevaClave || '');
+  if (!/^[a-z][a-z0-9_.-]{2,29}$/.test(usuario)) {
+    return responder({ ok: false, error: 'Usuario: 3 a 30 caracteres, empieza con letra; solo letras, números, . _ -' });
+  }
+  if (usuario === PRINCIPAL) return responder({ ok: false, error: 'Ese nombre de usuario está reservado.' });
+  if (correo.length > 100 || !/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+    return responder({ ok: false, error: 'Escribe un correo válido.' });
+  }
+  if (clave.length < 10 || clave.length > 100) return responder({ ok: false, error: 'La contraseña debe tener entre 10 y 100 caracteres.' });
+  const todos = leerAdmins();
+  if (todos.some(a => a.usuario === usuario)) return responder({ ok: false, error: 'Ese usuario ya existe.' });
+  if (todos.some(a => a.correo.toLowerCase() === correo)) return responder({ ok: false, error: 'Ese correo ya está registrado.' });
+  guardarClave(usuario, clave, correo);
+  return responder({ ok: true, admins: listaAdmins() });
+}
+
+function quitarAdmin(usuario) {
+  if (usuario === PRINCIPAL) return responder({ ok: false, error: 'No se puede quitar al administrador principal.' });
+  const hoja = hojaAdmins();
+  const fila = filaDe(hoja, usuario);
+  if (!fila) return responder({ ok: false, error: 'No se encontró ese administrador.' });
+  hoja.deleteRow(fila);
+  return responder({ ok: true, admins: listaAdmins() });
 }

@@ -1,14 +1,17 @@
 // Panel de administrador. La contraseña se verifica en Google Apps Script, no aquí.
-let rarezaActual = "", clave = "", propias = [], edicionesActuales = [], idCarta = "", seleccion = 0;
+let rarezaActual = "", usuario = "", token = "", esPrincipal = false, propias = [], edicionesActuales = [], idCarta = "", seleccion = 0;
 
 async function api(accion, datos = {}) {
   const r = await fetch(CONFIG.urlScript, {
     method: "POST",
-    body: JSON.stringify({ accion, clave, ...datos }),
+    body: JSON.stringify({ accion, usuario, token, ...datos }),
     signal: AbortSignal.timeout(30000)
   });
   const res = await r.json();
-  if (!res.ok) throw new Error(res.error);
+  if (!res.ok) {
+    if (res.error === "Sesión vencida. Entra de nuevo.") cerrarSesion(res.error);
+    throw new Error(res.error);
+  }
   return res;
 }
 
@@ -41,13 +44,14 @@ $("cerrarAdmin").onclick = () => $("admin").close();
 $("login").onsubmit = async e => {
   e.preventDefault();
   if (!CONFIG.urlScript) return;
-  clave = $("clave").value;
   $("errorLogin").textContent = "Entrando...";
   try {
-    const ent = await api("entrar");
+    const ent = await api("entrar", { usuario: $("usuario").value, clave: $("clave").value });
+    usuario = ent.usuario; token = ent.token; esPrincipal = ent.principal;
     pintarPropias(ent.cartas); pintarTasa(ent.tasa);
     $("login").hidden = true; $("panel").hidden = false;
     $("clave").value = ""; $("errorLogin").textContent = "";
+    pintarCuenta();
     cargarPedidos();               // muestra cuántos pedidos nuevos hay
   } catch (err) { $("errorLogin").textContent = err.message; }
 };
@@ -444,3 +448,84 @@ async function cambiarEstado(p, estado) {
 }
 $("actualizarPedidos").onclick = cargarPedidos;
 $("filtroEstado").onchange = pintarPedidos;
+
+// ===== CUENTA Y ADMINISTRADORES =====
+const avisoCfg = t => { $("avisoCfg").textContent = t; };
+
+function pintarCuenta() {
+  $("cuentaActual").textContent = "Sesión iniciada como " + usuario + (esPrincipal ? " (principal)" : "") + ".";
+  $("bloqueAdmins").hidden = !esPrincipal;
+  avisoCfg("");
+  if (esPrincipal) cargarAdmins();
+}
+
+function cerrarSesion(mensaje) {
+  usuario = token = ""; esPrincipal = false;
+  cerrarFormulario();
+  $("formClave").reset(); $("formAdmin").reset();
+  $("listaAdmins").replaceChildren();
+  $("panel").hidden = true; $("login").hidden = false;
+  $("errorLogin").textContent = typeof mensaje === "string" ? mensaje : "";
+}
+
+$("botonCerrarSesion").onclick = async () => {
+  try { await api("salir"); } catch {}
+  cerrarSesion();
+};
+
+$("formClave").onsubmit = async e => {
+  e.preventDefault();
+  if ($("kNueva").value !== $("kRepite").value) return avisoCfg("Las contraseñas nuevas no coinciden.");
+  $("guardarClave").disabled = true;
+  avisoCfg("Guardando contraseña...");
+  try {
+    await api("cambiarClave", { actual: $("kActual").value, nueva: $("kNueva").value });
+    $("formClave").reset();
+    avisoCfg("Contraseña cambiada. Úsala la próxima vez que entres.");
+  } catch (err) { avisoCfg(err.message); }
+  $("guardarClave").disabled = false;
+};
+
+function pintarAdmins(lista) {
+  $("listaAdmins").replaceChildren(...lista.map(a => {
+    const fila = crear("div", undefined, "adm-fila");
+    const datos = crear("div");
+    datos.append(crear("b", a.usuario + (a.principal ? " (principal)" : "")), crear("small", a.correo || "Sin correo"));
+    fila.append(datos);
+    if (!a.principal) {
+      const del = crear("button", "Quitar", "sec borrar");
+      del.type = "button";
+      del.ariaLabel = "Quitar a " + a.usuario;
+      del.onclick = async () => {
+        if (!confirm(`¿Quitar el acceso de "${a.usuario}"?`)) return;
+        del.disabled = true;
+        try { pintarAdmins((await api("quitarAdmin", { quitar: a.usuario })).admins); avisoCfg("Administrador quitado."); }
+        catch (err) { avisoCfg(err.message); del.disabled = false; }
+      };
+      fila.append(del);
+    }
+    return fila;
+  }));
+}
+
+async function cargarAdmins() {
+  try { pintarAdmins((await api("admins")).admins); }
+  catch (err) { avisoCfg(explicar(err)); }
+}
+
+$("formAdmin").onsubmit = async e => {
+  e.preventDefault();
+  const nuevo = $("aUsuario").value.trim();
+  if (!/^[A-Za-z][A-Za-z0-9_.-]{2,29}$/.test(nuevo)) {
+    return avisoCfg("Usuario: 3 a 30 caracteres, empieza con letra; solo letras, números, . _ -");
+  }
+  $("agregarAdmin").disabled = true;
+  avisoCfg("Agregando administrador...");
+  try {
+    const res = await api("agregarAdmin", { nuevoUsuario: nuevo, correo: $("aCorreo").value, nuevaClave: $("aClave").value });
+    pintarAdmins(res.admins);
+    $("formAdmin").reset();
+    avisoCfg(`Administrador "${nuevo.toLowerCase()}" agregado. Compárteles su usuario y contraseña por un medio privado.`);
+  } catch (err) { avisoCfg(explicar(err)); }
+  $("agregarAdmin").disabled = false;
+};

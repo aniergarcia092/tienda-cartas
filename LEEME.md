@@ -34,7 +34,7 @@ En la pestaña **Cartas**, una fila por carta:
 4. **Implementar > Administrar implementaciones > editar > Nueva versión > Implementar**.
 5. Sube de nuevo la carpeta `web`. Conserva tu `config.js` si ya lo editaste.
 
-En la web pulsa **Admin**, busca por nombre en inglés o por código (MP25-EN439), elige la edición,
+En la portada pulsa **Soy administrador**, busca por nombre en inglés o por código (MP25-EN439), elige la edición,
 pon precio y cantidad, y guarda. Las fotos quedan en la carpeta `FotosCartas` de tu Drive.
 La foto de la base es de referencia (en inglés): para vender cartas usadas conviene poner tu propia foto.
 Los datos vienen de YGOPRODeck, una base no oficial (no es de Konami).
@@ -46,6 +46,6 @@ Los cambios de precio y stock en la hoja se ven al recargar la web, sin volver a
 
 ## Uso diario
 - Los pedidos llegan a la pestaña **Pedidos** con estado "Nuevo".
-- En la web: **Admin > Ventas**. Al pulsar **Marcar pagado** las cartas se descuentan del stock.
+- En la web: **Soy administrador > Ventas**. Al pulsar **Marcar pagado** las cartas se descuentan del stock.
   **Cancelar** un pedido pagado las devuelve. No cambies el stock a mano para esos pedidos.
 - Si cambias el código del script: **Implementar > Administrar implementaciones > editar > Nueva versión**.
